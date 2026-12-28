@@ -10,6 +10,8 @@ Read this file and each nested AGENTS.md on the path to files you edit or review
 - [API and authentication](app/api/AGENTS.md) also applies to `auth.ts`, `types/next-auth.d.ts` and `lib/bungie/`.
 - [Destiny data](lib/destiny/AGENTS.md) also applies to `types/drip.ts` and Destiny helpers in `lib/utils/`.
 
+See the [engineering workflow index](docs/workflows/README.md) for project examples and manual steps. A direct `$orchestrate-issues` request without arguments closes verified eligible epics across the repository and proposes assignments. Use an explicit plan for a read-only assessment. Respect opt-outs and approval rules. Keep remote branches intact unless separately authorized.
+
 ## Trace the change
 
 Start with the [README](README.md) for setup. This is one Next.js App Router application using TypeScript, React, CSS Modules, Tailwind and npm. Use the committed lockfile.
