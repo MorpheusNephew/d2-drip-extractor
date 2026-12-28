@@ -24,7 +24,7 @@ Follow the affected path before editing. The home page renders `DripClient`, whi
 
 Keep the primary checkout on `main`. Before editing, read the GitHub issue and its acceptance criteria. Run `git worktree list --porcelain` and `git branch --list 'issue/*'`. Reuse the matching worktree and inspect its status before resuming. If the branch already exists without a checkout, attach it with `git worktree add "$checkout" "$branch"`. Preserve outstanding changes.
 
-For a new independent issue, fetch the base and create a local branch. Substitute the actual issue number and a short slug in this example.
+Follow the [worktree lifecycle](docs/workflows/worktrees.md) for resuming, branch updates and retention. For a new independent issue, fetch the base and create a local branch. Substitute the actual issue number and a short slug in this example.
 
 ```sh
 issue=42
