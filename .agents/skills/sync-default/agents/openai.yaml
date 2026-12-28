@@ -1,0 +1,4 @@
+interface:
+  display_name: "D2 Sync default"
+  short_description: "Integrate verified main without rewriting history"
+  default_prompt: "Use $sync-default to sync the active D2 checkout locally."

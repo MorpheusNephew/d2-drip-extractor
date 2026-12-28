@@ -1,0 +1,4 @@
+interface:
+  display_name: "D2 Issue review"
+  short_description: "Review one D2 patch against its issue and target"
+  default_prompt: "Use $review-issue to review the current D2 issue and preview publication read-only."

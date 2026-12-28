@@ -1,0 +1,4 @@
+interface:
+  display_name: "D2 Issue work"
+  short_description: "Implement one issue in an isolated D2 checkout"
+  default_prompt: "Use $work-on-issue to check readiness for the selected D2 issue."

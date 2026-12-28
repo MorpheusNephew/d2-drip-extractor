@@ -1,0 +1,4 @@
+interface:
+  display_name: "D2 Publication"
+  short_description: "Preview or publish a reviewed D2 issue branch"
+  default_prompt: "Use $commit-push-pr to preview the current issue branch without publishing."

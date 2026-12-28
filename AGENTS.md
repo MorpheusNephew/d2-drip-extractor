@@ -10,6 +10,8 @@ Read this file and each nested AGENTS.md on the path to files you edit or review
 - [API and authentication](app/api/AGENTS.md) also applies to `auth.ts`, `types/next-auth.d.ts` and `lib/bungie/`.
 - [Destiny data](lib/destiny/AGENTS.md) also applies to `types/drip.ts` and Destiny helpers in `lib/utils/`.
 
+Resolve skills from the nearest applicable package in this trusted worktree before using personal copies, unless the user explicitly selects another source. Recheck after syncing or changing worktrees. A picker attachment alone does not override the project copy.
+
 See the [engineering workflow index](docs/workflows/README.md) for project examples and manual steps. A direct `$orchestrate-issues` request without arguments closes verified eligible epics across the repository and proposes assignments. Use an explicit plan for a read-only assessment. Respect opt-outs and approval rules. Keep remote branches intact unless separately authorized.
 
 ## Trace the change
@@ -54,6 +56,7 @@ npm ci
 - Review the full diff, including new files, for scope, duplication and accidental data exposure. Report what passed, what failed, simulated dependencies and anything unverified.
 - Before pushing or opening a PR, obtain independent review of the final patch against its base. Record separate decisions on functionality, code quality and applicable product and UX concerns. Recheck affected decisions when the patch or base changes. If review is unavailable, report the gap and hold publication.
 - For visible changes, keep a sanitized walkthrough recording local and summarize the task, result and filename in the PR. Explain any missing evidence. Never include live OAuth flows or personal account details in recordings.
+- For each issue a PR fully resolves, include `Closes #123` with the actual issue number in its description. Verify the closing keywords when a stacked PR moves to main. Link partial work without closing it.
 
 ## Code organization
 
