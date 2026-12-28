@@ -129,6 +129,20 @@ Use a trusted instance over HTTPS or localhost. The browser holds the provider k
 
 - `npm test` - Run synthetic regression checks
 
+## Connect an external agent
+
+Expand **Connect an external agent** and create a key. This fetches a fresh, read-only copy of the full JSON export, including character IDs. Give the key to your agent through a secret store. The agent needs network access to this app. With DRIP_KEY and DRIP_URL set in its environment, it can run
+
+```bash
+curl --fail --silent --show-error -H "Authorization: Bearer $DRIP_KEY" "$DRIP_URL/api/agent/drip"
+```
+
+Ask the agent to use the returned JSON to style a character with owned shaders and available ornaments. Keep wishlist items separate. Never put keys in prompts or URLs.
+
+Each membership has one active key. Replacing it refreshes the snapshot and invalidates the previous key. Revoke access from the same panel. Signing out leaves the key valid until revoked or expired. A missing, revoked or expired key returns HTTP 401. Revocation cannot erase copies already downloaded.
+
+The snapshot and key digest live in one Node.js process for up to one hour. Restarts and development reloads can clear them. Use one server process. Multi-instance or serverless deployments need shared storage with expiration and atomic rotation before enabling agent access.
+
 ## Use Cases
 
 - **AI Fashion Generation**: Feed your cosmetic data to AI models to generate outfit combinations

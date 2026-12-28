@@ -1,3 +1,4 @@
+export { AgentAccess } from "./agent-access";
 export { ArmorSlotCard } from "./armor-slot-card";
 export { ArsenalSummary } from "./arsenal-summary";
 export { CharacterLoadout } from "./character-loadout";
