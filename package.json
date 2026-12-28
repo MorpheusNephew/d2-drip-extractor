@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --import tsx --test '**/*.test.ts'"
+    "test": "node --import tsx --test '**/*.test.ts'",
+    "check:workflows": "node --import tsx --test scripts/check-workflows.ts"
   },
   "dependencies": {
     "bungie-api-ts": "^5.9.0",
@@ -24,6 +25,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.0.4",
+    "playwright": "^1.66.1",
     "tailwindcss": "^4",
     "tsx": "^4.23.16",
     "typescript": "^5"
