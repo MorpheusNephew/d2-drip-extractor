@@ -57,7 +57,7 @@ npm install
 ```env
 BUNGIE_API_KEY=your_bungie_api_key
 BUNGIE_CLIENT_ID=your_oauth_client_id
-BUNGIE_CLIENT_SECRET=your_oauth_client_secret
+BUNGIE_SECRET=your_oauth_client_secret
 NEXTAUTH_URL=http://localhost:3000
 NEXTAUTH_SECRET=your_nextauth_secret
 ```
