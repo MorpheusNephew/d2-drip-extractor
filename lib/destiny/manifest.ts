@@ -19,6 +19,35 @@ export interface ManifestSlice {
   plugSetsByHash: Map<number, DestinyPlugSetDefinition>;
 }
 
+async function loadDefinitions<T extends object>(path: string): Promise<Map<number, T>> {
+  if (!path?.startsWith("/")) {
+    throw new Error("Missing manifest component");
+  }
+  const response = await fetch(BUNGIE_BASE + path);
+  if (!response.ok) {
+    throw new Error(`Manifest request failed with status ${response.status}`);
+  }
+  const data: unknown = await response.json();
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    throw new Error("Invalid manifest component");
+  }
+  const definitions = new Map<number, T>();
+  for (const [key, value] of Object.entries(data)) {
+    const hash = Number(key);
+    if (
+      !Number.isSafeInteger(hash) ||
+      String(hash) !== key ||
+      !value ||
+      typeof value !== "object" ||
+      Array.isArray(value)
+    ) {
+      throw new Error("Invalid manifest definition");
+    }
+    definitions.set(hash, value as T);
+  }
+  return definitions;
+}
+
 export async function loadManifestSlice(
   accessToken: string,
   language = "en"
@@ -26,36 +55,16 @@ export async function loadManifestSlice(
   const manifest = await fetchDestinyManifest(accessToken);
 
   const paths = manifest.jsonWorldComponentContentPaths[language];
-  if (!paths) throw new Error(`No manifest for language ${language}`);
+  if (!paths) {
+    throw new Error(`No manifest for language ${language}`);
+  }
 
-  const itemPath = paths.DestinyInventoryItemDefinition;
-  const collectiblePath = paths.DestinyCollectibleDefinition;
-  const plugsetPath = paths.DestinyPlugSetDefinition;
+  const [inventoryItemsByHash, collectiblesByHash, plugSetsByHash] =
+    await Promise.all([
+      loadDefinitions<DestinyInventoryItemDefinition>(paths.DestinyInventoryItemDefinition),
+      loadDefinitions<DestinyCollectibleDefinition>(paths.DestinyCollectibleDefinition),
+      loadDefinitions<DestinyPlugSetDefinition>(paths.DestinyPlugSetDefinition),
+    ]);
 
-  const [itemDefs, collectibleDefs, plugSetDefs] = await Promise.all([
-    fetch(`${BUNGIE_BASE}${itemPath}`).then((r) => r.json()),
-    fetch(`${BUNGIE_BASE}${collectiblePath}`).then((r) => r.json()),
-    fetch(`${BUNGIE_BASE}${plugsetPath}`).then((r) => r.json()),
-  ]);
-
-  return {
-    inventoryItemsByHash: new Map(
-      Object.entries(itemDefs).map(([k, v]) => [
-        Number(k),
-        v as DestinyInventoryItemDefinition,
-      ])
-    ),
-    collectiblesByHash: new Map(
-      Object.entries(collectibleDefs).map(([k, v]) => [
-        Number(k),
-        v as DestinyCollectibleDefinition,
-      ])
-    ),
-    plugSetsByHash: new Map(
-      Object.entries(plugSetDefs).map(([k, v]) => [
-        Number(k),
-        v as DestinyPlugSetDefinition,
-      ])
-    ),
-  };
+  return { inventoryItemsByHash, collectiblesByHash, plugSetsByHash };
 }

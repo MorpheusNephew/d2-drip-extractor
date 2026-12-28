@@ -20,9 +20,19 @@ export const get = async <T>(
     cache: "no-store",
   });
 
-  if (!res.ok) throw new Error(`Bungie GET failed: ${res.status} ${path}`);
+  if (!res.ok) {
+    throw new Error(`Bungie GET failed with status ${res.status}`);
+  }
 
-  const body = await res.json();
-
+  const body: unknown = await res.json();
+  if (
+    !body ||
+    typeof body !== "object" ||
+    ("ErrorCode" in body && body.ErrorCode !== 1) ||
+    !("Response" in body) ||
+    body.Response == null
+  ) {
+    throw new Error("Bungie did not return a successful response");
+  }
   return body.Response as T;
 };
