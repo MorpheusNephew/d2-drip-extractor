@@ -342,6 +342,16 @@ function buildOrnamentToArmorMap(
   manifest: ManifestSlice
 ): Map<number, Set<number>> {
   const map = new Map<number, Set<number>>();
+  const armorByPlugSet = new Map<number, Set<number>>();
+
+  function armorHashes(index: Map<number, Set<number>>, hash: number) {
+    let hashes = index.get(hash);
+    if (!hashes) {
+      hashes = new Set<number>();
+      index.set(hash, hashes);
+    }
+    return hashes;
+  }
 
   for (const [itemHash, itemDef] of manifest.inventoryItemsByHash) {
     const sockets = itemDef.sockets?.socketEntries ?? [];
@@ -362,17 +372,29 @@ function buildOrnamentToArmorMap(
     if (!isArmor) continue;
 
     for (const socketEntry of sockets) {
-      const reusablePlugItems = socketEntry.reusablePlugItems ?? [];
-      for (const plug of reusablePlugItems) {
-        const ornamentHash = plug.plugItemHash;
-        if (ornamentHash == null) continue;
-
-        let set = map.get(ornamentHash);
-        if (!set) {
-          set = new Set<number>();
-          map.set(ornamentHash, set);
+      for (const plug of socketEntry.reusablePlugItems ?? []) {
+        if (plug.plugItemHash != null) {
+          armorHashes(map, plug.plugItemHash).add(itemHash);
         }
-        set.add(itemHash);
+      }
+      if (socketEntry.reusablePlugSetHash != null) {
+        armorHashes(armorByPlugSet, socketEntry.reusablePlugSetHash).add(itemHash);
+      }
+    }
+  }
+
+  // Visit shared sets once. Avoid expanding shaders and universal ornaments
+  // across every piece of armor using the same socket.
+  for (const [setHash, armor] of armorByPlugSet) {
+    const plugSet = manifest.plugSetsByHash.get(setHash);
+    for (const { plugItemHash } of plugSet?.reusablePlugItems ?? []) {
+      const plug = manifest.inventoryItemsByHash.get(plugItemHash);
+      if (!plug || !isArmorOrnamentDef(plug) || isUniversalArmorOrnamentDef(plug)) {
+        continue;
+      }
+      const bases = armorHashes(map, plugItemHash);
+      for (const itemHash of armor) {
+        bases.add(itemHash);
       }
     }
   }
