@@ -128,6 +128,7 @@ Use a trusted instance over HTTPS or localhost. The browser holds the provider k
 - `npm run lint` - Run ESLint
 
 - `npm test` - Run synthetic regression checks
+- `npm run check:workflows` - [Check synthetic Guardian workflows in Chromium](docs/workflows/validation.md) after a production build
 
 ## Connect an external agent
 

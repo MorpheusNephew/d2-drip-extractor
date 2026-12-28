@@ -1,0 +1,26 @@
+# Verify a synthetic Guardian
+
+Use a clean checkout containing the collection, styling and agent features (#4–#7) and this check. Run from the root with Node 22.14+ or 24 LTS and npm. Use a disposable environment without local credentials or a running Next process in this checkout. Installing Chromium and building require access to package, browser and font downloads.
+
+```sh
+git rev-parse HEAD
+git status --short --untracked-files=all
+npm ci
+npx playwright install chromium --only-shell
+npm run lint
+npx tsc --noEmit
+npm test
+npm run build
+npm run check:workflows
+```
+
+Rebuild after source changes. The last command starts a production server on a free loopback port, launches Chromium and stops both on completion. It does not require OAuth credentials or AI billing. Run both test commands for full coverage.
+
+| Check | Real behavior under test | Controlled inputs and limits |
+|---|---|---|
+| `npm test` | Extraction, slot availability, index validation, provider request shaping, collection GET and snapshot GET/POST/DELETE including rotation, expiry, two memberships and management denial | Synthetic HTTP responses and server sessions, simulated time. Snapshot storage lives in the test process. |
+| `npm run check:workflows` | Production UI at 390 and 1280 px. Signed out, revocation during a collection error and keyboard retry, empty equipment, loading, account switch with an outstanding request, invalid outfit and successful keyboard retry, provider switch, downloaded file and preview equality | Playwright intercepts browser API traffic and invokes the real collection, agent and outfit handlers in the test process. Session, Bungie and AI are fixtures. The failure and empty states are injected. No live OAuth, deployed API routing or actual shader rendering is verified. |
+
+The synthetic Hunter should offer Owned on the legendary helmet, exclude Wishlist and Titan, and reserve Exclusive for the exotic. The second membership shows Ranger even after the delayed Scout request completes. An invalid choice must show an error. A valid retry yields Owned and changing provider clears the key. The JSON file must match both the preview and the collection response.
+
+For a visual change inspect focus order, overflow, long item names and missing icons on both layouts. Check that an export key alone cannot make management requests outside the browser. Record the base, HEAD, pending patch identity, Node version, commands, expected and observed outcomes, substituted services and gaps. Keep recordings and snapshots private. Never paste keys, headers or account data into a report. If a step fails, save the first failing assertion, correct the cause, rebuild and rerun both the failing case and a neighboring success.
