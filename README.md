@@ -121,6 +121,8 @@ The exported JSON includes:
 - `npm run start` - Start production server
 - `npm run lint` - Run ESLint
 
+- `npm test` - Run synthetic regression checks
+
 ## Use Cases
 
 - **AI Fashion Generation**: Feed your cosmetic data to AI models to generate outfit combinations

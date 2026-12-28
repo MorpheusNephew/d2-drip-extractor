@@ -594,6 +594,12 @@ export async function loadOwnedCosmetics(
     const key = classKey(classType);
 
     if (isUniversal) {
+      if (!acquired) {
+        wishlistUniversalOrnamentsByClass[key].push(ornamentEntry);
+        continue;
+      }
+      universalOrnamentsByClass[key].push(ornamentEntry);
+
       // Index for per-slot availability
       // Unknown classType ornaments we treat as available to all classes
       const targetClasses: DestinyClass[] =
@@ -605,13 +611,6 @@ export async function loadOwnedCosmetics(
 
       for (const ct of targetClasses) {
         universalByClassAndSlot[ct][slot].push(itemHash);
-      }
-
-      // Owned vs wishlist
-      if (acquired) {
-        universalOrnamentsByClass[key].push(ornamentEntry);
-      } else {
-        wishlistUniversalOrnamentsByClass[key].push(ornamentEntry);
       }
     } else {
       // Armor-specific ornaments: only return owned ones
@@ -668,8 +667,10 @@ export async function loadOwnedCosmetics(
     // Now attach ornament availability per slot
     for (const [slot, entry] of slotMap.entries()) {
       // Universal: from classType + slot index
-      entry.availableUniversalOrnaments =
-        universalByClassAndSlot[classType]?.[slot] ?? [];
+      if (entry.tierType === 5 && !entry.isExotic && slot !== "unknown") {
+        entry.availableUniversalOrnaments =
+          universalByClassAndSlot[classType]?.[slot] ?? [];
+      }
 
       // Armor-specific: from base armor hash mapping
       entry.availableArmorSpecificOrnaments =
