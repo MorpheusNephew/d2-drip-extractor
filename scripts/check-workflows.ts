@@ -1,3 +1,4 @@
+import { checkSessionStatus } from "./check-session-status";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { spawn } from "node:child_process";
@@ -162,6 +163,7 @@ test(
       ]);
       assert.equal(await page.getByText("Cosmetic Manifest").count(), 0);
       member = "test";
+      await checkSessionStatus(page);
       await page.reload();
       await page.getByText("Cosmetic Manifest").waitFor();
       await page.locator("summary").press("Enter");

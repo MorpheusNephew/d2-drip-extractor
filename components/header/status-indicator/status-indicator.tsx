@@ -12,7 +12,9 @@ export function StatusIndicator({ status, message }: StatusIndicatorProps) {
       <div className={styles.indicator}></div>
       <div className={styles.text}>
         <span className={styles.label}>Guardian Status</span>
-        <span className={styles.message}>{message}</span>
+        <span className={styles.message} role="status">
+          {message}
+        </span>
       </div>
     </div>
   );
