@@ -11,3 +11,9 @@
 .message {
   @apply text-red-200/90;
 }
+
+.retry {
+  margin-top: 1rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
