@@ -92,10 +92,12 @@ function isShaderDef(item: DestinyInventoryItemDefinition): boolean {
 }
 
 function isArmorOrnamentDef(item: DestinyInventoryItemDefinition): boolean {
+  const label = item.itemTypeDisplayName?.toLowerCase() ?? "";
   return (
     !!item.plug &&
-    typeof item.itemTypeDisplayName === "string" &&
-    item.itemTypeDisplayName.toLowerCase().includes("ornament")
+    item.itemType !== 3 && // DestinyItemType.Weapon
+    !label.includes("weapon") &&
+    label.includes("ornament")
   );
 }
 
@@ -122,35 +124,14 @@ function isUniversalArmorOrnamentDef(
  * Is this an armor item (not an ornament, not a weapon).
  */
 function isArmorDef(item: DestinyInventoryItemDefinition): boolean {
-  if (item.itemType === 2) return true; // DestinyItemType.Armor
-
-  const name = item.itemTypeDisplayName?.toLowerCase() ?? "";
-  return (
-    name.includes("helmet") ||
-    name.includes("helm") ||
-    name.includes("hood") ||
-    name.includes("cowl") ||
-    name.includes("mask") ||
-    name.includes("gauntlet") ||
-    name.includes("gloves") ||
-    name.includes("grips") ||
-    name.includes("vambraces") ||
-    name.includes("arms") ||
-    name.includes("chest") ||
-    name.includes("plate") ||
-    name.includes("vest") ||
-    name.includes("robe") ||
-    name.includes("coat") ||
-    name.includes("legs") ||
-    name.includes("greaves") ||
-    name.includes("boots") ||
-    name.includes("strides") ||
-    name.includes("pants") ||
-    name.includes("slacks") ||
-    name.includes("bond") ||
-    name.includes("mark") ||
-    name.includes("cloak")
-  );
+  // A tiered Helmet Ornament plug describes a slot but is not a helmet.
+  if (item.plug) {
+    return false;
+  }
+  if (item.itemType != null && item.itemType !== 0) {
+    return item.itemType === 2; // DestinyItemType.Armor
+  }
+  return getArmorSlotFromName(item) !== "unknown";
 }
 
 /**
@@ -289,19 +270,9 @@ function buildOrnamentToArmorMap(
     const sockets = itemDef.sockets?.socketEntries ?? [];
     if (!sockets.length) continue;
 
-    const maybeName = itemDef.itemTypeDisplayName?.toLowerCase() ?? "";
-    const isArmor =
-      itemDef.itemType === 2 ||
-      maybeName.includes("helmet") ||
-      maybeName.includes("gauntlet") ||
-      maybeName.includes("greaves") ||
-      maybeName.includes("robes") ||
-      maybeName.includes("chest armor") ||
-      maybeName.includes("cloak") ||
-      maybeName.includes("bond") ||
-      maybeName.includes("mark");
-
-    if (!isArmor) continue;
+    if (!isArmorDef(itemDef)) {
+      continue;
+    }
 
     for (const socketEntry of sockets) {
       for (const plug of socketEntry.reusablePlugItems ?? []) {
@@ -524,15 +495,22 @@ export async function loadOwnedCosmetics(
 
     const slot = getArmorSlotFromName(itemDef);
 
-    const baseArmorHashes =
-      ornamentToArmorMap.get(itemHash) ?? new Set<number>();
-    const appliesToItemHashes = Array.from(baseArmorHashes);
+    const baseArmorHashes = ornamentToArmorMap.get(itemHash);
+    const isUniversal = isUniversalArmorOrnamentDef(itemDef);
+    // A generic ornament needs positive armor evidence, such as an armor socket.
+    if (
+      !baseArmorHashes &&
+      !isUniversal &&
+      slot === "unknown" &&
+      !itemDef.itemTypeDisplayName.toLowerCase().includes("armor")
+    ) {
+      continue;
+    }
+    const appliesToItemHashes = Array.from(baseArmorHashes ?? []);
     const appliesToItemNames = appliesToItemHashes
       .map((h) => manifest.inventoryItemsByHash.get(h))
       .filter((def): def is DestinyInventoryItemDefinition => !!def)
       .map((def) => def.displayProperties?.name ?? "Unknown Armor");
-
-    const isUniversal = isUniversalArmorOrnamentDef(itemDef);
 
     const ornamentEntry: OwnedArmorOrnament = {
       itemHash,
