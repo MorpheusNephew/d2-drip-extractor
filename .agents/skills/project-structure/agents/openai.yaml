@@ -1,0 +1,4 @@
+interface:
+  display_name: "D2 Code placement"
+  short_description: "Place D2 hooks, styles and server logic"
+  default_prompt: "Trace where a new outfit preference should live using $project-structure."

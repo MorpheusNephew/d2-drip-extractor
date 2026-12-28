@@ -1,0 +1,4 @@
+interface:
+  display_name: "D2 Issue orchestration"
+  short_description: "Close eligible D2 epics and plan remaining work"
+  default_prompt: "Use $orchestrate-issues to close eligible D2 epics and propose remaining assignments."

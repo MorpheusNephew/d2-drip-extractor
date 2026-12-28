@@ -1,0 +1,4 @@
+interface:
+  display_name: "D2 Synthetic validation"
+  short_description: "Test D2 collection, export, stylist and agent access"
+  default_prompt: "Use $validate-workflows to run the synthetic D2 checks and summarize gaps."
