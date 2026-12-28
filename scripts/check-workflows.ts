@@ -7,6 +7,7 @@ import { createInterface } from "node:readline";
 import { chromium } from "playwright";
 import { GET } from "@/app/api/drip/route";
 import { POST } from "@/app/api/outfit/route";
+import * as agent from "@/app/api/agent/drip/route";
 import { syntheticBungie } from "@/lib/destiny/synthetic-guardian";
 
 test(
@@ -122,6 +123,19 @@ test(
           }
           return route.fulfill({ json: result });
         }
+        if (url.pathname === "/api/agent/drip") {
+          const method = request.method();
+          if (method !== "POST" && method !== "DELETE") {
+            return route.abort();
+          }
+          const response = await agent[method](
+            new Request(url, { method, headers: request.headers() }),
+          );
+          return route.fulfill({
+            status: response.status,
+            json: await response.json(),
+          });
+        }
         if (url.pathname === "/api/outfit") {
           const response = await POST(
             new Request(url, {
@@ -148,11 +162,31 @@ test(
       ]);
       assert.equal(await page.getByText("Cosmetic Manifest").count(), 0);
       member = "test";
+      await page.reload();
+      await page.getByText("Cosmetic Manifest").waitFor();
+      await page.locator("summary").press("Enter");
+      await page
+        .getByRole("button", { name: "Create or replace key" })
+        .press("Enter");
+      const grant = await page.getByLabel(/Export key · expires/).inputValue();
+      const read = () =>
+        agent.GET(
+          new Request(origin + "/api/agent/drip", {
+            headers: { Authorization: "Bearer " + grant },
+          }),
+        );
+      assert.equal(read().status, 200);
       mode = "failure";
       await page.reload();
       await page.getByText("Fixture unavailable").waitFor();
+      await page.locator("summary").press("Enter");
+      await page.getByRole("button", { name: "Revoke access" }).press("Enter");
+      await page.getByText("Agent access revoked.").waitFor();
+      assert.equal(read().status, 401);
       mode = "empty";
-      await page.reload();
+      await page
+        .getByRole("button", { name: "Retry collection" })
+        .press("Enter");
       await page.getByText(/No equipped armor found/).waitFor();
       mode = "pending";
       await page.reload();
@@ -172,7 +206,9 @@ test(
       await page.getByLabel("Theme").press("Enter");
       await page.getByText(/Couldn't verify/).waitFor();
       invalid = false;
-      await page.getByRole("button", { name: "Generate outfit" }).click();
+      await page
+        .getByRole("button", { name: "Generate outfit" })
+        .press("Enter");
       await page.locator("article").waitFor();
       assert.match(await page.locator("article").innerText(), /Owned/);
       await page
