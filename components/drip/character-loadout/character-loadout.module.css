@@ -1,0 +1,42 @@
+@reference "../../../app/globals.css";
+
+.card {
+  @apply rounded-xl bg-gradient-to-br from-[#0a0e1a]/60 to-black/40 p-5 border border-[#00d4ff]/20 hover:border-[#00d4ff]/40 transition-all duration-300 shadow-lg hover:shadow-[#00d4ff]/10;
+}
+
+.header {
+  @apply flex items-center justify-between mb-4;
+}
+
+.identity {
+  @apply flex items-center gap-3;
+}
+
+.name {
+  @apply font-bold text-base bg-gradient-to-r from-white to-[#c5c5c5] bg-clip-text text-transparent;
+}
+
+.identifier {
+  @apply text-[10px] text-[#c5c5c5]/50 font-mono;
+}
+
+.count {
+  @apply text-[10px] text-[#c5c5c5]/60 px-3 py-1.5 rounded-full bg-[#4a9eff]/10 border border-[#4a9eff]/20;
+}
+
+.slots {
+  @apply grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5;
+}
+
+.indicator {
+  @apply w-2 h-2 rounded-full shadow-lg bg-gray-400;
+}
+.indicator[data-class="Titan"] {
+  @apply bg-red-400;
+}
+.indicator[data-class="Hunter"] {
+  @apply bg-blue-400;
+}
+.indicator[data-class="Warlock"] {
+  @apply bg-purple-400;
+}

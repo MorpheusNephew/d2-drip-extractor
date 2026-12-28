@@ -1,0 +1,37 @@
+@reference "../../../app/globals.css";
+
+.status {
+  @apply flex items-center gap-3;
+}
+
+.text {
+  @apply flex flex-col;
+}
+
+.label {
+  @apply text-xs text-[#c5c5c5]/60 uppercase tracking-wider font-medium;
+}
+
+.indicator {
+  @apply w-3 h-3 rounded-full bg-gray-500;
+}
+.message {
+  @apply text-sm font-semibold text-gray-400;
+}
+.status[data-connected="true"] .indicator {
+  @apply bg-green-400 shadow-lg shadow-green-400/50;
+}
+.status[data-connected="true"] .message {
+  color: var(--destiny-blue);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .indicator {
+    animation: pulse 2s ease-in-out infinite;
+  }
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}

@@ -1,0 +1,48 @@
+@reference "../../../app/globals.css";
+
+.label {
+  @apply text-[#c5c5c5]/70 uppercase tracking-wide font-medium mb-1;
+}
+
+.card {
+  @apply rounded-xl border p-4 transition-all duration-300 hover:shadow-lg;
+  --accent: var(--destiny-blue);
+  border-color: color-mix(in srgb, var(--accent) 20%, transparent);
+  background: linear-gradient(
+    to bottom right,
+    color-mix(in srgb, var(--accent) 10%, transparent),
+    transparent
+  );
+}
+.card:hover {
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  --tw-shadow-color: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.card[data-color="cyan"] {
+  --accent: var(--destiny-accent);
+}
+.card[data-color="purple"] {
+  --accent: var(--destiny-purple);
+}
+.card[data-color="gold"] {
+  --accent: var(--destiny-gold);
+}
+.card[data-color="emerald"] {
+  --accent: var(--color-emerald-400);
+}
+.card[data-color="amber"] {
+  --accent: var(--color-amber-400);
+}
+.card[data-color="rose"] {
+  --accent: var(--color-rose-400);
+}
+.value {
+  @apply text-3xl font-bold bg-gradient-to-br from-white to-[#c5c5c5] bg-clip-text text-transparent;
+}
+.value[data-gradient="true"] {
+  @apply from-amber-300 to-amber-500;
+}
+.subtitle {
+  @apply mt-1 text-[10px];
+  color: color-mix(in srgb, var(--accent) 70%, transparent);
+}

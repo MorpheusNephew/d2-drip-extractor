@@ -1,11 +1,10 @@
-export { default as ArmorSlotCard } from "./ArmorSlotCard";
-export { default as ArsenalSummary } from "./ArsenalSummary";
-export { default as CharacterLoadout } from "./CharacterLoadout";
-export { default as CurrentLoadouts } from "./CurrentLoadouts";
-export { default as DataExport } from "./DataExport";
-export { default as DripManifest } from "./DripManifest";
-export { default as EmptyState } from "./EmptyState";
-export { default as ErrorState } from "./ErrorState";
-export { default as LoadingState } from "./LoadingState";
-export { default as SummaryCard } from "./SummaryCard";
-
+export { ArmorSlotCard } from "./armor-slot-card";
+export { ArsenalSummary } from "./arsenal-summary";
+export { CharacterLoadout } from "./character-loadout";
+export { CurrentLoadouts } from "./current-loadouts";
+export { DataExport } from "./data-export";
+export { DripManifest } from "./drip-manifest";
+export { EmptyState } from "./empty-state";
+export { ErrorState } from "./error-state";
+export { LoadingState } from "./loading-state";
+export { SummaryCard } from "./summary-card";

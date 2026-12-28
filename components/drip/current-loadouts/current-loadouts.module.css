@@ -1,0 +1,17 @@
+@reference "../../../app/globals.css";
+
+.panel {
+  @apply rounded-2xl border border-[#4a9eff]/20 bg-gradient-to-br from-[#0a0e1a]/80 to-[#0d1429]/60 backdrop-blur-sm p-6 shadow-2xl shadow-[#4a9eff]/5;
+}
+
+.title {
+  @apply text-base font-bold text-[#4a9eff] mb-5 uppercase tracking-wide flex items-center gap-2;
+}
+
+.accent {
+  @apply w-1 h-5 bg-gradient-to-b from-[#4a9eff] to-[#00d4ff] rounded-full;
+}
+
+.list {
+  @apply space-y-5 text-xs;
+}

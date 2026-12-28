@@ -1,0 +1,57 @@
+@reference "../../../app/globals.css";
+
+.section {
+  @apply space-y-4;
+}
+
+.header {
+  @apply flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4;
+}
+
+.title {
+  @apply text-base font-bold text-[#4a9eff] uppercase tracking-wide flex items-center gap-2;
+}
+
+.accent {
+  @apply w-1 h-5 bg-gradient-to-b from-[#4a9eff] to-[#00d4ff] rounded-full;
+}
+
+.description {
+  @apply text-xs text-[#c5c5c5]/60 mt-1;
+}
+
+.download {
+  @apply inline-flex items-center gap-2 rounded-lg border border-[#00d4ff]/30 bg-gradient-to-r from-[#4a9eff]/20 to-[#00d4ff]/20 hover:from-[#4a9eff]/30 hover:to-[#00d4ff]/30 px-5 py-2.5 text-sm font-semibold text-white hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 shadow-lg shadow-[#4a9eff]/10 hover:shadow-[#4a9eff]/20;
+}
+
+.icon {
+  @apply w-4 h-4;
+}
+
+.preview {
+  @apply relative rounded-2xl border border-[#4a9eff]/20 bg-black/60 backdrop-blur-sm overflow-hidden shadow-2xl shadow-[#4a9eff]/5;
+}
+
+.toolbar {
+  @apply absolute top-0 left-0 right-0 h-8 bg-gradient-to-r from-[#4a9eff]/10 via-[#00d4ff]/10 to-[#8b5cf6]/10 border-b border-[#4a9eff]/20 flex items-center px-4 gap-2;
+}
+
+.close {
+  @apply w-2 h-2 rounded-full bg-red-400/60;
+}
+
+.minimize {
+  @apply w-2 h-2 rounded-full bg-yellow-400/60;
+}
+
+.maximize {
+  @apply w-2 h-2 rounded-full bg-green-400/60;
+}
+
+.filename {
+  @apply text-[10px] text-[#c5c5c5]/60 ml-2 font-mono;
+}
+
+.json {
+  @apply max-h-[480px] overflow-auto p-6 pt-12 text-xs text-[#c5c5c5] font-mono leading-relaxed;
+}
