@@ -2,6 +2,7 @@ import styles from "./drip-manifest.module.css";
 import type { DripResponse } from "@/types/drip";
 import { ArsenalSummary } from "../arsenal-summary";
 import { CurrentLoadouts } from "../current-loadouts";
+import { AgentAccess } from "../agent-access";
 import { DataExport } from "../data-export";
 
 interface DripManifestProps {
@@ -21,6 +22,7 @@ export function DripManifest({ data }: DripManifestProps) {
 
       <ArsenalSummary data={data} />
       <CurrentLoadouts characters={data.characterArmorDrip} />
+      <AgentAccess />
       <DataExport data={data} />
     </div>
   );

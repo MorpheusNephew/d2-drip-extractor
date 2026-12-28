@@ -1,6 +1,7 @@
 export { Header } from "./header";
 export { DripClient } from "./drip-client";
 export {
+  AgentAccess,
   ArmorSlotCard,
   ArsenalSummary,
   CharacterLoadout,
