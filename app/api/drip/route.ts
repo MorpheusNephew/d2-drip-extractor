@@ -35,8 +35,8 @@ export async function GET() {
 
     // 4) Return as JSON
     return NextResponse.json(cosmetics, { status: 200 });
-  } catch (err) {
-    console.error("[drip endpoint] Failed to load cosmetics", err);
+  } catch {
+    console.error("[drip endpoint] Failed to load cosmetics");
     return NextResponse.json(
       { error: "Failed to load cosmetics from Bungie" },
       { status: 500 }
