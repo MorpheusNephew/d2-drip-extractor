@@ -1,8 +1,8 @@
 import styles from "./drip-manifest.module.css";
 import type { DripResponse } from "@/types/drip";
-import { OutfitStylist } from "../outfit-stylist";
-import { ArsenalSummary } from "../arsenal-summary";
-import { CurrentLoadouts } from "../current-loadouts";
+import { OutfitStylist } from "@/components/drip/outfit-stylist";
+import { ArsenalSummary } from "@/components/drip/arsenal-summary";
+import { CurrentLoadouts } from "@/components/drip/current-loadouts";
 
 interface DripManifestProps {
   data: DripResponse;

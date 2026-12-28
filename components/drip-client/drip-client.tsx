@@ -1,6 +1,6 @@
 "use client";
 
-import { useGuardianSession } from "../hooks";
+import { useGuardianSession } from "@/components/hooks";
 import { Collection } from "./collection";
 
 export function DripClient() {
