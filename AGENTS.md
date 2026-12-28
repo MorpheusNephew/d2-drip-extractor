@@ -36,7 +36,7 @@ npm ci
 ```
 
 - Keep each issue's edits, dependencies and build output inside its worktree. Run commands from that directory. Use a distinct port per running app, for example `npm run dev -- --port 3042`. Match NEXTAUTH_URL and the registered Bungie callback to that origin. Keep local secrets outside version control.
-- Work on independent issues in parallel. When an issue depends on unmerged changes, record its prerequisite issues and exact base commit. Start from that base instead of duplicating prerequisite edits. Review only the issue diff against its recorded base. Recheck against current main once prerequisites land.
+- Use the [parallel work plan](docs/workflows/parallel.md) for independent issues. When an issue depends on unmerged changes, record its prerequisite issues and exact base commit. Start from that base instead of duplicating prerequisite edits. Review only the issue diff against its recorded base. Recheck against current main once prerequisites land.
 - At handoff, record the issue, branch, worktree path, base, status, checks and remaining work. Before cleanup, inspect untracked files, local configuration and unmerged commits. Preserve pending work and never force-remove an active worktree.
 
 ### Scope and quality
