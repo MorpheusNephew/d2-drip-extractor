@@ -1,7 +1,7 @@
 import styles from "./character-loadout.module.css";
 import type { CharacterArmorDrip } from "@/types/drip";
 import { classTypeLabel } from "@/lib/utils/destiny";
-import { ArmorSlotCard } from "../armor-slot-card";
+import { ArmorSlotCard } from "@/components/drip/armor-slot-card";
 
 interface CharacterLoadoutProps {
   character: CharacterArmorDrip;

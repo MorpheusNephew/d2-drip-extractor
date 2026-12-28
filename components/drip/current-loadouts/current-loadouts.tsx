@@ -1,6 +1,6 @@
 import styles from "./current-loadouts.module.css";
 import type { CharacterArmorDrip } from "@/types/drip";
-import { CharacterLoadout } from "../character-loadout";
+import { CharacterLoadout } from "@/components/drip/character-loadout";
 
 interface CurrentLoadoutsProps {
   characters: CharacterArmorDrip[];

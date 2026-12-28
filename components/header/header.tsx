@@ -1,7 +1,7 @@
 "use client";
 
 import styles from "./header.module.css";
-import { useGuardianSession } from "../hooks";
+import { useGuardianSession } from "@/components/hooks";
 import { AuthButton } from "./auth-button";
 import { StatusIndicator } from "./status-indicator";
 

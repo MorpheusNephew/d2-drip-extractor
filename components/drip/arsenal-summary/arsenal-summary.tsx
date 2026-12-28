@@ -1,6 +1,6 @@
 import styles from "./arsenal-summary.module.css";
 import type { DripResponse, DestinyClassName } from "@/types/drip";
-import { SummaryCard } from "../summary-card";
+import { SummaryCard } from "@/components/drip/summary-card";
 
 interface ArsenalSummaryProps {
   data: DripResponse;
