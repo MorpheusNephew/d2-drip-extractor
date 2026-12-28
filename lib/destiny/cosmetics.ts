@@ -11,105 +11,19 @@ import { loadManifestSlice, type ManifestSlice } from "./manifest";
 
 import { bungieClient } from "@/lib/bungie";
 
-// ---------------------------------------------------------------------------
-// Types exposed by this module
-// ---------------------------------------------------------------------------
+import type {
+  ArmorSlot,
+  CharacterArmorDrip,
+  CharacterArmorSlot,
+  DripResponse,
+  OrnamentsByClass,
+  OwnedArmorByClass,
+  OwnedArmorItem,
+  OwnedArmorOrnament,
+  OwnedShader,
+} from "@/types/drip";
 
-export interface OwnedShader {
-  itemHash: number;
-  collectibleHash: number;
-  name: string;
-  icon: string;
-}
-
-export type ArmorSlot =
-  | "helmet"
-  | "gauntlets"
-  | "chest"
-  | "legs"
-  | "classItem"
-  | "unknown";
-
-export interface OwnedArmorOrnament {
-  itemHash: number;
-  name: string;
-  icon: string;
-  classType: DestinyClass;
-  isUniversal: boolean; // true = transmog, false = armor-specific
-  slot: ArmorSlot;
-  appliesToItemHashes: number[]; // base armor items this ornament can apply to
-  appliesToItemNames: string[]; // human-readable armor names
-}
-
-export interface OrnamentsByClass {
-  hunter: OwnedArmorOrnament[];
-  titan: OwnedArmorOrnament[];
-  warlock: OwnedArmorOrnament[];
-  unknown: OwnedArmorOrnament[];
-}
-
-export interface OwnedArmorItem {
-  itemHash: number;
-  collectibleHash: number;
-  name: string;
-  icon: string;
-  classType: DestinyClass;
-  slot: ArmorSlot;
-  tierType: number; // 1-6 (6 = Exotic)
-  isExotic: boolean;
-}
-
-export interface OwnedArmorByClass {
-  hunter: OwnedArmorItem[];
-  titan: OwnedArmorItem[];
-  warlock: OwnedArmorItem[];
-  unknown: OwnedArmorItem[];
-}
-
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
-export interface OwnedExoticArmor extends OwnedArmorItem {}
-
-export interface CharacterArmorSlot {
-  slot: ArmorSlot;
-  baseItemHash: number;
-  baseItemName: string;
-  icon: string;
-  classType: DestinyClass;
-  tierType: number;
-  isExotic: boolean;
-
-  // Ornaments available for this specific slot/item:
-  availableUniversalOrnaments: number[]; // itemHashes
-  availableArmorSpecificOrnaments: number[]; // itemHashes
-}
-
-export interface CharacterArmorDrip {
-  characterId: string;
-  classType: DestinyClass;
-  armorSlots: CharacterArmorSlot[];
-}
-
-export interface OwnedCosmeticsResult {
-  shaders: OwnedShader[];
-
-  // Universal armor ornaments (transmog) that are already unlocked
-  universalOrnamentsByClass: OrnamentsByClass;
-
-  // Universal armor ornaments that exist in Collections but are NOT yet unlocked
-  wishlistUniversalOrnamentsByClass: OrnamentsByClass;
-
-  // Armor-specific ornaments that are unlocked (exotic / set-tied skins)
-  armorSpecificOrnamentsByClass: OrnamentsByClass;
-
-  // All Legendary + Exotic armor unlocked in Collections
-  ownedArmorByClass: OwnedArmorByClass;
-
-  // All Exotic armor (subset of ownedArmorByClass)
-  ownedExoticArmor: OwnedExoticArmor[];
-
-  // Equipped armor per character, with per-slot ornament availability
-  characterArmorDrip: CharacterArmorDrip[];
-}
+export type OwnedCosmeticsResult = DripResponse;
 
 export interface OwnedCosmeticsConfig {
   accessToken: string;
@@ -455,7 +369,7 @@ export async function loadOwnedCosmetics(
     unknown: [],
   };
 
-  const ownedExoticArmor: OwnedExoticArmor[] = [];
+  const ownedExoticArmor: OwnedArmorItem[] = [];
 
   // Indexes for per-slot ornament availability:
   // universalByClassAndSlot[classType][slot] = itemHashes[]
