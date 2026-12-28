@@ -18,9 +18,13 @@ test("snapshot handlers isolate members and never accept a read key for manageme
         }
       : null,
   );
-  t.mock.method(globalThis, "fetch", (url: string) =>
-    syntheticBungie(member)(url),
-  );
+  let offline = false;
+  t.mock.method(globalThis, "fetch", (url: string) => {
+    if (offline) {
+      throw new Error("Synthetic outage");
+    }
+    return syntheticBungie(member)(url);
+  });
   const request = (method: string, key = "") =>
     new Request("http://localhost/api/agent/drip", {
       method,
@@ -44,6 +48,12 @@ test("snapshot handlers isolate members and never accept a read key for manageme
   }
   assert.equal((await collection()).status, 401);
   const first = await create("test");
+  offline = true;
+  const failed = await POST(request("POST"));
+  assert.equal(failed.status, 502);
+  assert.equal((await failed.json()).unchanged, true);
+  assert.equal(GET(request("GET", first.key)).status, 200);
+  offline = false;
   const second = await create("other");
   assert.notDeepEqual(first.data, second.data);
   member = "";
