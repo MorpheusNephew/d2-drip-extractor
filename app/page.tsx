@@ -18,7 +18,8 @@ export default function Home() {
             </div>
 
             <p className={styles.description}>
-              Browse your Guardian’s cosmetics and download your collection as JSON.
+              Pick a theme and style your Guardian with your own cosmetics, or
+              download your collection as JSON.
             </p>
 
             {/* Feature badges */}

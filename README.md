@@ -113,6 +113,12 @@ The exported JSON includes:
 }
 ```
 
+## Outfit stylist
+
+After signing in, choose OpenAI or OpenRouter, enter your own API key and choose a model that supports the Responses API with strict structured outputs. Select your Guardian, describe a theme such as “a winter scout with rust-red accents” and select **Generate outfit**. Try another look or edit the theme to refine it. Apply the pieces manually in Destiny 2.
+
+Use a trusted instance over HTTPS or localhost. The browser holds the provider key until you clear it, switch providers or leave the page. The app server forwards it with the request and does not save it. Keep request bodies and authorization headers out of hosting logs. Your provider receives the theme, class, equipped armor names, slot labels and eligible cosmetic names. Provider billing and data policies apply. Suggestions use names and collection data, so preview colors and compatibility in game.
+
 ## Scripts
 
 - `npm run dev` - Start development server

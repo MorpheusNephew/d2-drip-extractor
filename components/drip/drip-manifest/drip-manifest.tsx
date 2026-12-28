@@ -1,5 +1,6 @@
 import styles from "./drip-manifest.module.css";
 import type { DripResponse } from "@/types/drip";
+import { OutfitStylist } from "../outfit-stylist";
 import { ArsenalSummary } from "../arsenal-summary";
 import { CurrentLoadouts } from "../current-loadouts";
 import { DataExport } from "../data-export";
@@ -19,6 +20,7 @@ export function DripManifest({ data }: DripManifestProps) {
         </p>
       </header>
 
+      <OutfitStylist data={data} />
       <ArsenalSummary data={data} />
       <CurrentLoadouts characters={data.characterArmorDrip} />
       <DataExport data={data} />

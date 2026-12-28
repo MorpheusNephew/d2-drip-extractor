@@ -11,4 +11,5 @@ export {
   ErrorState,
   LoadingState,
   SummaryCard,
+  OutfitStylist,
 } from "./drip";
