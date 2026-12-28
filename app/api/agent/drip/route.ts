@@ -57,7 +57,10 @@ async function manage(request: Request) {
     return reply(grant, 201);
   } catch {
     return reply(
-      { error: "Could not refresh the collection. No key was created." },
+      {
+        error: "Could not refresh the collection. No key was created.",
+        unchanged: true,
+      },
       502,
     );
   }

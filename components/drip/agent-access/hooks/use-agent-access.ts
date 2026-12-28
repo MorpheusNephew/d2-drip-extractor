@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
+const uncertain = "Could not confirm the change. Retry or revoke access.";
 
 export function useAgentAccess() {
   const [grant, setGrant] = useState<{ key: string; expiresAt: number } | null>(
@@ -7,11 +9,15 @@ export function useAgentAccess() {
   const [pending, setPending] = useState(false);
   const [status, setStatus] = useState("");
 
+  // A late clipboard result must not replace a newer management or expiry notice.
+  const feedback = useRef(0);
+
   useEffect(() => {
     if (!grant) {
       return;
     }
     const timer = window.setTimeout(() => {
+      feedback.current++;
       setGrant(null);
       setStatus("Export key expired. Create another to share a fresh snapshot.");
     }, Math.max(0, grant.expiresAt - Date.now()));
@@ -19,6 +25,7 @@ export function useAgentAccess() {
   }, [grant]);
 
   async function manage(method: "POST" | "DELETE") {
+    feedback.current++;
     setPending(true);
     setStatus(
       method === "POST" ? "Refreshing your collection…" : "Revoking access…",
@@ -29,36 +36,58 @@ export function useAgentAccess() {
         headers: { "X-Drip-Action": "manage" },
       });
       const result = await response.json();
-      if (!response.ok) {
-        setStatus(result.error);
+      const error = typeof result.error === "string" ? result.error : uncertain;
+      if (
+        method === "POST" &&
+        response.status === 502 &&
+        result.unchanged === true
+      ) {
+        setStatus(error);
         return;
       }
-      setGrant(method === "POST" ? result : null);
-      setStatus(
-        method === "POST"
-          ? "Key created. Copy it before leaving this page."
-          : "Agent access revoked.",
-      );
+      if (method === "DELETE" && response.ok && result.revoked === true) {
+        setGrant(null);
+        setStatus("Agent access revoked.");
+        return;
+      }
+      if (
+        method === "POST" &&
+        response.status === 201 &&
+        typeof result.key === "string" &&
+        result.key &&
+        Number.isFinite(result.expiresAt)
+      ) {
+        setGrant({ key: result.key, expiresAt: result.expiresAt });
+        setStatus("Key created. Copy it before leaving this page.");
+        return;
+      }
+      setGrant(null);
+      setStatus(error);
     } catch {
-      setStatus("Could not confirm the change. Retry or revoke access.");
+      setGrant(null);
+      setStatus(uncertain);
     } finally {
       setPending(false);
     }
   }
 
   async function copyKey() {
-    if (!grant || grant.expiresAt <= Date.now()) {
+    if (pending || !grant || grant.expiresAt <= Date.now()) {
       return;
     }
+    const attempt = ++feedback.current;
+    let message = "Key copied.";
     try {
       await navigator.clipboard.writeText(grant.key);
-      setStatus("Key copied.");
     } catch {
-      setStatus("Clipboard unavailable. Select the key and copy it manually.");
+      message = "Clipboard unavailable. Select the key and copy it manually.";
+    }
+    if (feedback.current === attempt && grant.expiresAt > Date.now()) {
+      setStatus(message);
     }
   }
   return {
-    grant,
+    grant: pending ? null : grant,
     pending,
     status,
     copyKey,

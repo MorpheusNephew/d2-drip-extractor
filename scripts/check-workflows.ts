@@ -9,6 +9,7 @@ import { GET } from "@/app/api/drip/route";
 import { POST } from "@/app/api/outfit/route";
 import * as agent from "@/app/api/agent/drip/route";
 import { syntheticBungie } from "@/lib/destiny/synthetic-guardian";
+import { checkExportKey } from "./check-export-key";
 
 test(
   "synthetic collection, stylist and export",
@@ -168,6 +169,7 @@ test(
       await page
         .getByRole("button", { name: "Create or replace key" })
         .press("Enter");
+      await checkExportKey(page);
       const grant = await page.getByLabel(/Export key · expires/).inputValue();
       const read = () =>
         agent.GET(
