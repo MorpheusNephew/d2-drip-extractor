@@ -26,7 +26,7 @@ The D2 Drip Extractor integrates with the Bungie API to fetch comprehensive cosm
 - **Framework**: [Next.js 16](https://nextjs.org) (App Router)
 - **Authentication**: [NextAuth.js](https://next-auth.js.org/) with Bungie OAuth
 - **API Integration**: [Bungie.net API](https://bungie-net.github.io/multi/index.html)
-- **Styling**: [Tailwind CSS](https://tailwindcss.com/)
+- **Styling**: Colocated CSS Modules with [Tailwind CSS](https://tailwindcss.com/)
 - **Language**: TypeScript
 
 ## Getting Started
@@ -57,7 +57,7 @@ npm install
 ```env
 BUNGIE_API_KEY=your_bungie_api_key
 BUNGIE_CLIENT_ID=your_oauth_client_id
-BUNGIE_CLIENT_SECRET=your_oauth_client_secret
+BUNGIE_SECRET=your_oauth_client_secret
 NEXTAUTH_URL=http://localhost:3000
 NEXTAUTH_SECRET=your_nextauth_secret
 ```
@@ -113,6 +113,12 @@ The exported JSON includes:
 }
 ```
 
+## Outfit stylist
+
+After signing in, choose OpenAI or OpenRouter, enter your own API key and choose a model that supports the Responses API with strict structured outputs. Select your Guardian, describe a theme such as “a winter scout with rust-red accents” and select **Generate outfit**. Try another look or edit the theme to refine it. Apply the pieces manually in Destiny 2.
+
+Use a trusted instance over HTTPS or localhost. The browser holds the provider key until you clear it, switch providers or leave the page. The app server forwards it with the request and does not save it. Keep request bodies and authorization headers out of hosting logs. Your provider receives the theme, class, equipped armor names, slot labels and eligible cosmetic names. Provider billing and data policies apply. Suggestions use names and collection data, so preview colors and compatibility in game.
+
 ## Scripts
 
 - `npm run dev` - Start development server
@@ -120,6 +126,22 @@ The exported JSON includes:
 - `npm run build` - Build for production
 - `npm run start` - Start production server
 - `npm run lint` - Run ESLint
+
+- `npm test` - Run synthetic regression checks
+
+## Connect an external agent
+
+Expand **Connect an external agent** and create a key. This fetches a fresh, read-only copy of the full JSON export, including character IDs. Give the key to your agent through a secret store. The agent needs network access to this app. With DRIP_KEY and DRIP_URL set in its environment, it can run
+
+```bash
+curl --fail --silent --show-error -H "Authorization: Bearer $DRIP_KEY" "$DRIP_URL/api/agent/drip"
+```
+
+Ask the agent to use the returned JSON to style a character with owned shaders and available ornaments. Keep wishlist items separate. Never put keys in prompts or URLs.
+
+Each membership has one active key. Replacing it refreshes the snapshot and invalidates the previous key. Revoke access from the same panel. Signing out leaves the key valid until revoked or expired. A missing, revoked or expired key returns HTTP 401. Revocation cannot erase copies already downloaded.
+
+The snapshot and key digest live in one Node.js process for up to one hour. Restarts and development reloads can clear them. Use one server process. Multi-instance or serverless deployments need shared storage with expiration and atomic rotation before enabling agent access.
 
 ## Use Cases
 

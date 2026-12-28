@@ -1,0 +1,19 @@
+@reference "../../../app/globals.css";
+
+.panel {
+  @apply rounded-xl border border-red-500/30 bg-gradient-to-br from-red-950/40 to-red-900/20 backdrop-blur-sm p-6 text-sm shadow-lg shadow-red-500/10;
+}
+
+.heading {
+  @apply font-bold mb-2 text-red-300 text-base;
+}
+
+.message {
+  @apply text-red-200/90;
+}
+
+.retry {
+  margin-top: 1rem;
+  text-decoration: underline;
+  cursor: pointer;
+}

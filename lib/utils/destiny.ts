@@ -29,17 +29,3 @@ export function slotLabel(slot: ArmorSlot): string {
       return "Unknown";
   }
 }
-
-export function getClassColor(classType: number): string {
-  switch (classType) {
-    case 0:
-      return "bg-red-400";
-    case 1:
-      return "bg-blue-400";
-    case 2:
-      return "bg-purple-400";
-    default:
-      return "bg-gray-400";
-  }
-}
-
