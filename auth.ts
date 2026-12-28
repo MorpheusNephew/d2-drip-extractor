@@ -5,7 +5,41 @@ import {
   BUNGIE_CLIENT_ID,
   BUNGIE_PLATFORM,
   BUNGIE_SECRET,
-} from "./lib/bungie";
+} from "@/lib/bungie";
+
+// BungieMembershipType Tiger platforms. None, All and BungieNext cannot identify a Destiny profile.
+const destinyPlatforms = new Set([1, 2, 3, 4, 5, 6, 10]);
+
+function selectMembership(value: unknown) {
+  const memberships: unknown[] = Array.isArray(value) ? value : [];
+  for (const candidate of memberships) {
+    if (!candidate || typeof candidate !== "object") {
+      continue;
+    }
+    if (
+      memberships.length > 1 &&
+      (!("applicableMembershipTypes" in candidate) ||
+        !Array.isArray(candidate.applicableMembershipTypes) ||
+        !candidate.applicableMembershipTypes.length)
+    ) {
+      continue;
+    }
+    if (
+      "membershipId" in candidate &&
+      typeof candidate.membershipId === "string" &&
+      /^[1-9][0-9]*$/.test(candidate.membershipId) &&
+      "membershipType" in candidate &&
+      typeof candidate.membershipType === "number" &&
+      destinyPlatforms.has(candidate.membershipType)
+    ) {
+      return {
+        membershipId: candidate.membershipId,
+        membershipType: candidate.membershipType,
+      };
+    }
+  }
+  throw new Error("No usable Destiny membership");
+}
 
 export const authConfig = {
   providers: [
@@ -26,10 +60,24 @@ export const authConfig = {
 
           headers.append("authorization", `Bearer ${tokens.access_token}`);
 
-          return await fetch(
+          const response = await fetch(
             "https://www.bungie.net/platform/User/GetMembershipsForCurrentUser",
-            { headers }
-          ).then(async (response) => await response.json());
+            { headers, cache: "no-store" }
+          );
+          if (!response.ok) {
+            throw new Error("Bungie profile request failed");
+          }
+          const profile = await response.json();
+          const user = profile?.Response?.bungieNetUser;
+          if (
+            profile?.ErrorCode !== 1 ||
+            !user?.membershipId ||
+            typeof user.profilePicturePath !== "string"
+          ) {
+            throw new Error("Invalid Bungie profile");
+          }
+          selectMembership(profile.Response.destinyMemberships);
+          return profile;
         },
       },
     }),
@@ -49,17 +97,7 @@ export const authConfig = {
       }
 
       if (profile) {
-        const { destinyMemberships } = profile.Response;
-
-        const destinyMembership = (
-          destinyMemberships.length > 1
-            ? destinyMemberships.filter(
-                (destinyMembership) =>
-                  destinyMembership.applicableMembershipTypes.length > 0
-              )
-            : [destinyMemberships[0]]
-        )[0];
-
+        const destinyMembership = selectMembership(profile.Response?.destinyMemberships);
         token.destinyMembershipId = destinyMembership.membershipId;
         token.destinyMembershipType = destinyMembership.membershipType;
       }
