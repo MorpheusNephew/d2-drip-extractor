@@ -12,6 +12,16 @@ Local-only work, including a local-only resume, and publication alone leave epic
 
 For execution or an execution resume, announce the selected work, limits, automatic retargeting within the stack and repository-wide epic closure before starting. Carry restrictions forward. Respect project approval rules and hold writes if permission is unclear. Delegation, other tracker changes, commits, pushes, PR creation, merges, uploads and cleanup each need separate authorization.
 
+## Complete a batch
+
+Treat “complete all issues” and equivalent requests as execution. Read every page of the requested backlog and record the selected issue numbers. Check the request and standing user instructions for each permission above. Use existing grants without asking again. A local-only request overrides standing publication permission. Neither the number of issues nor the request to implement authorizes publication by itself.
+
+1. Check readiness and ownership again before dispatch. When delegation is authorized and available, start independent ready writers together in separate numbered worktrees before waiting for results. Serialize overlapping edits, reserve capacity for independent review and honor concurrency limits. If work must run sequentially, explain why. Writers stay within scope and hand off to the coordinator for publication.
+2. Reassess dependencies after each result. Fill free slots while unrelated work awaits fixes or review. Continue across waves until each selected issue reaches its authorized stopping point or has a recorded blocker. Honor explicit issue and round limits. Missing independent review blocks publication even when only one agent is available.
+3. Apply the [publication checks](review.md) as each issue is ready. With full permission, make a scoped commit, verify independent approval of that exact patch, push its feature branch and open one PR per issue. Include a separate `Closes #123` line with the actual number for each fully resolved issue. Link partial work without closing it. Publish parents first and leave merging to the user.
+
+For example, with three independent issues and two writer slots, start two writers. Start the third when a slot opens, even if the first patch is awaiting review. If only the second patch passes, publish just that one when authorized. With a local-only limit, keep all results local. A request to plan the same batch stops before dispatch.
+
 ## Decide what still needs work
 
 Record the repository, criteria, comments, linked PRs, blockers and active owners from GitHub. A board is optional. Inspect `git worktree list --porcelain`, each candidate's status including new files, active operations and `git log --all --oneline --decorate`. Compare the actual implementation and test evidence against the criteria. An open issue may already have a finished local branch. Mark it ready for verification rather than assigning another writer. Stop for unclear ownership or unavailable required evidence.
