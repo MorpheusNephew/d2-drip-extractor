@@ -1,0 +1,17 @@
+@reference "../../../app/globals.css";
+
+.manifest {
+  @apply w-full space-y-8;
+}
+
+.header {
+  @apply space-y-2;
+}
+
+.title {
+  @apply text-3xl font-bold bg-gradient-to-r from-[#4a9eff] to-[#00d4ff] bg-clip-text text-transparent;
+}
+
+.description {
+  @apply text-sm text-[#c5c5c5]/80;
+}
