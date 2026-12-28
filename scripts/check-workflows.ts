@@ -106,14 +106,23 @@ test(
         if (url.pathname === "/api/auth/session") {
           return route.fulfill({ json: session() ?? {} });
         }
+        const method = request.method();
         if (url.pathname === "/api/drip") {
+          if (method !== "GET") {
+            return route.fulfill({ status: 405 });
+          }
+          // Only the outage and empty equipment scenarios inject fixture data.
           if (mode === "failure") {
             return route.fulfill({
               status: 500,
               json: { error: "Fixture unavailable" },
             });
           }
-          const result = await (await GET()).json();
+          const response = await GET();
+          const result = await response.json();
+          if (!response.ok) {
+            return route.fulfill({ status: response.status, json: result });
+          }
           if (mode === "empty") {
             result.characterArmorDrip = [];
           }
@@ -123,10 +132,9 @@ test(
           } else {
             expected = result;
           }
-          return route.fulfill({ json: result });
+          return route.fulfill({ status: response.status, json: result });
         }
         if (url.pathname === "/api/agent/drip") {
-          const method = request.method();
           if (method !== "POST" && method !== "DELETE") {
             return route.abort();
           }
@@ -139,11 +147,15 @@ test(
           });
         }
         if (url.pathname === "/api/outfit") {
+          if (method !== "POST") {
+            return route.fulfill({ status: 405 });
+          }
+          const body = request.postDataBuffer();
           const response = await POST(
             new Request(url, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: request.postData(),
+              method,
+              headers: await request.allHeaders(),
+              body: body && new Uint8Array(body),
             }),
           );
           return route.fulfill({
@@ -162,11 +174,25 @@ test(
         ),
         page.goto(origin),
       ]);
+      const signedOutStatus = await page.evaluate(async () => {
+        const response = await fetch("/api/drip");
+        return response.status;
+      });
+      assert.equal(signedOutStatus, 401, "signed-out collection");
       assert.equal(await page.getByText("Cosmetic Manifest").count(), 0);
       member = "test";
       await checkSessionStatus(page);
       await page.reload();
       await page.getByText("Cosmetic Manifest").waitFor();
+      // A byte body leaves Content-Type unset. The fixture must not supply JSON.
+      const missingType = await page.evaluate(async () => {
+        const response = await fetch("/api/outfit", {
+          method: "POST",
+          body: new TextEncoder().encode("{}"),
+        });
+        return response.status;
+      });
+      assert.equal(missingType, 415, "missing outfit Content-Type");
       await page.locator("summary").press("Enter");
       await page
         .getByRole("button", { name: "Create or replace key" })
