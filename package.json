@@ -13,10 +13,10 @@
   },
   "dependencies": {
     "bungie-api-ts": "^5.9.0",
-    "next": "16.0.4",
-    "next-auth": "^4.24.13",
-    "react": "19.2.0",
-    "react-dom": "19.2.0"
+    "next": "16.5.3",
+    "next-auth": "4.24.15",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
@@ -24,7 +24,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.0.4",
+    "eslint-config-next": "16.5.3",
     "playwright": "^1.66.1",
     "tailwindcss": "^4",
     "tsx": "^4.23.16",
