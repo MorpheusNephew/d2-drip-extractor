@@ -1,7 +1,7 @@
 import { getServerSession } from "next-auth";
 import { authConfig } from "@/auth";
 import { loadOwnedCosmetics } from "@/lib/destiny/cosmetics";
-import { issue, readSnapshot, revoke } from "./snapshots";
+import { readSnapshot, refresh, revoke } from "./snapshots";
 
 export const dynamic = "force-dynamic";
 function reply(body: unknown, status = 200) {
@@ -41,12 +41,20 @@ async function manage(request: Request) {
     return reply({ revoked: true });
   }
   try {
-    const data = await loadOwnedCosmetics({
-      destinyMembershipId,
-      membershipType,
-      accessToken,
-    });
-    return reply(issue(owner, data), 201);
+    const grant = await refresh(owner, () =>
+      loadOwnedCosmetics({
+        destinyMembershipId,
+        membershipType,
+        accessToken,
+      }),
+    );
+    if (!grant) {
+      return reply(
+        { error: "Another request changed access. No key was created." },
+        409,
+      );
+    }
+    return reply(grant, 201);
   } catch {
     return reply(
       { error: "Could not refresh the collection. No key was created." },
