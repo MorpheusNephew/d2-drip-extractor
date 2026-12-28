@@ -8,6 +8,10 @@ interface AuthButtonProps {
 }
 
 export function AuthButton({ status }: AuthButtonProps) {
+  if (status === "loading") {
+    return null;
+  }
+
   if (status === "authenticated") {
     return (
       <button onClick={() => signOut()} className={styles.signOut}>
