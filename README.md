@@ -33,7 +33,7 @@ The D2 Drip Extractor integrates with the Bungie API to fetch comprehensive cosm
 
 ### Prerequisites
 
-- Node.js 20+ installed
+- Node.js 22.14+ or 24 LTS and npm, matching the [validation guide](docs/workflows/validation.md)
 - A Bungie.net Developer account with an OAuth application configured
 - Your Bungie API Key and OAuth credentials
 
@@ -42,17 +42,24 @@ The D2 Drip Extractor integrates with the Bungie API to fetch comprehensive cosm
 1. Clone the repository:
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/MorpheusNephew/d2-drip-extractor.git
 cd d2-drip-extractor
 ```
 
 2. Install dependencies:
 
 ```bash
-npm install
+npm ci
 ```
 
-3. Set up environment variables (create a `.env.local` file):
+3. Create an OAuth application in [Bungie.net Applications](https://www.bungie.net/en/Application). Choose a row below. Register its callback URL and use the same origin for the browser and `NEXTAUTH_URL`. If you change the port or deploy elsewhere, update all three together.
+
+| Command | Browser and `NEXTAUTH_URL` | Bungie OAuth callback |
+| --- | --- | --- |
+| `npm run dev` | `http://localhost:3000` | `http://localhost:3000/api/auth/callback/bungie` |
+| `npm run dev-https` | `https://localhost:3000` | `https://localhost:3000/api/auth/callback/bungie` |
+
+4. Create a private `.env.local` file. Replace the placeholders with your application credentials and a session secret. This example uses HTTP. For HTTPS, set `NEXTAUTH_URL=https://localhost:3000` instead.
 
 ```env
 BUNGIE_API_KEY=your_bungie_api_key
@@ -62,28 +69,7 @@ NEXTAUTH_URL=http://localhost:3000
 NEXTAUTH_SECRET=your_nextauth_secret
 ```
 
-4. Run the development server:
-
-```bash
-npm run dev
-```
-
-For HTTPS development (required for some OAuth flows):
-
-```bash
-npm run dev-https
-```
-
-5. Open [http://localhost:3000](http://localhost:3000) with your browser
-
-### Authentication Setup
-
-To use this application, you need to:
-
-1. Visit [Bungie.net Applications](https://www.bungie.net/en/Application)
-2. Create a new OAuth application
-3. Set the OAuth redirect URL to `http://localhost:3000/api/auth/callback/bungie` (or your deployment URL)
-4. Copy your API Key, Client ID, and Client Secret to your `.env.local` file
+5. Run the command in your chosen row and open the matching browser URL. Restart the server after changing `.env.local`.
 
 ## How It Works
 
