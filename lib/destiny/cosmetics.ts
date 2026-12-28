@@ -142,9 +142,27 @@ async function fetchProfileWithCosmetics(opts: {
   const components = "100,102,200,201,205,305,310,800,1000,1001";
 
   const path = `/Destiny2/${membershipType}/Profile/${destinyMembershipId}/`;
-  return bungieClient.get<DestinyProfileResponse>(path, accessToken, {
+  const profile = await bungieClient.get<DestinyProfileResponse>(path, accessToken, {
     components,
   });
+
+  // An empty component map is valid. A missing payload cannot establish ownership.
+  const characters = profile.characters?.data;
+  const shared = profile.profileCollectibles?.data?.collectibles;
+  const personal = profile.characterCollectibles?.data;
+  if (
+    !isComponentMap(characters) ||
+    (!isComponentMap(shared) && !isComponentMap(personal)) ||
+    (shared != null && !isComponentMap(shared)) ||
+    (personal != null && !isComponentMap(personal))
+  ) {
+    throw new Error("Incomplete Bungie profile");
+  }
+  return profile;
+}
+
+function isComponentMap(value: unknown): boolean {
+  return value != null && typeof value === "object" && !Array.isArray(value);
 }
 
 // ---------------------------------------------------------------------------

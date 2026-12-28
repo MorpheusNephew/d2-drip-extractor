@@ -33,11 +33,17 @@ test("upstream errors cannot masquerade as exports or replace a valid snapshot",
     headers: { Authorization: "Bearer " + key },
   }));
   const original = await read().json();
+  const profilePath = "/Platform/Destiny2/1/Profile/test/";
   for (failure of [
+    ...[false, [], {}, { characters: { data: {} } }].map((profile) => ({
+      path: profilePath,
+      status: 200,
+      payload: { ErrorCode: 1, Response: profile },
+    })),
     { path: "/collectibles", status: 503, payload: { message: "private upstream detail" } },
     { path: "/items", status: 200, payload: { invalid: {} } },
     { path: "/plugs", status: 200, payload: { 1: null } },
-    { path: "/Platform/Destiny2/1/Profile/test/", status: 200, payload: { ErrorCode: 5, Response: {} } },
+    { path: profilePath, status: 200, payload: { ErrorCode: 5, Response: {} } },
     { path: "/Platform/Destiny2/Manifest", status: 200, payload: { ErrorCode: 1 } },
   ]) {
     const response = await GET();
@@ -47,6 +53,20 @@ test("upstream errors cannot masquerade as exports or replace a valid snapshot",
     assert.deepEqual(await read().json(), original);
   }
   assert.doesNotMatch(JSON.stringify(logs.mock.calls.map((call) => call.arguments)), /private upstream detail|synthetic-access/);
+  failure = {
+    path: profilePath,
+    status: 200,
+    payload: {
+      ErrorCode: 1,
+      Response: {
+        characters: { data: {} },
+        profileCollectibles: { data: { collectibles: {} } },
+      },
+    },
+  };
+  const empty = await GET();
+  assert.equal(empty.status, 200);
+  assert.deepEqual((await empty.json()).characterArmorDrip, []);
   failure = undefined;
   assert.deepEqual(await (await GET()).json(), original);
 });
