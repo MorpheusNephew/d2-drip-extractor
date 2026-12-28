@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export function useAgentAccess() {
   const [grant, setGrant] = useState<{ key: string; expiresAt: number } | null>(
@@ -6,6 +6,17 @@ export function useAgentAccess() {
   );
   const [pending, setPending] = useState(false);
   const [status, setStatus] = useState("");
+
+  useEffect(() => {
+    if (!grant) {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setGrant(null);
+      setStatus("Export key expired. Create another to share a fresh snapshot.");
+    }, Math.max(0, grant.expiresAt - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [grant]);
 
   async function manage(method: "POST" | "DELETE") {
     setPending(true);
@@ -36,7 +47,7 @@ export function useAgentAccess() {
   }
 
   async function copyKey() {
-    if (!grant) {
+    if (!grant || grant.expiresAt <= Date.now()) {
       return;
     }
     try {

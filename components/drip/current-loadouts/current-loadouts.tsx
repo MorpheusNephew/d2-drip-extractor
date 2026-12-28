@@ -7,7 +7,9 @@ interface CurrentLoadoutsProps {
 }
 
 export function CurrentLoadouts({ characters }: CurrentLoadoutsProps) {
-  if (characters.length === 0) return null;
+  if (characters.length === 0) {
+    return null;
+  }
 
   return (
     <section className={styles.panel}>
