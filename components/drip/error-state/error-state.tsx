@@ -8,6 +8,13 @@ export function ErrorState({ error }: ErrorStateProps) {
     <div className={styles.panel}>
       <p className={styles.heading}>⚠️ Error</p>
       <p className={styles.message}>{error}</p>
+      <button
+        type="button"
+        className={styles.retry}
+        onClick={() => window.location.reload()}
+      >
+        Retry collection
+      </button>
     </div>
   );
 }

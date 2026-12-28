@@ -5,13 +5,35 @@ type Snapshot = { digest: string; data: DripResponse; expiresAt: number };
 
 // Local single-process deployment. Never retain Bungie credentials or raw keys.
 const snapshots = new Map<string, Snapshot>();
+const pending = new Map<string, symbol>();
 const digest = (key: string) => createHash("sha256").update(key).digest("hex");
 
 export function revoke(owner: string) {
+  pending.delete(owner);
   snapshots.delete(owner);
 }
 
-export function issue(owner: string, data: DripResponse) {
+// Only the latest request can publish. Revocation also cancels in-flight loads.
+export async function refresh(
+  owner: string,
+  load: () => Promise<DripResponse>,
+) {
+  const attempt = Symbol();
+  pending.set(owner, attempt);
+  try {
+    const data = await load();
+    if (pending.get(owner) !== attempt) {
+      return null;
+    }
+    return issue(owner, data);
+  } finally {
+    if (pending.get(owner) === attempt) {
+      pending.delete(owner);
+    }
+  }
+}
+
+function issue(owner: string, data: DripResponse) {
   const key = "drip_" + randomBytes(32).toString("base64url");
   const lifetime = 60 * 60 * 1000;
   const expiresAt = Date.now() + lifetime;
@@ -19,7 +41,7 @@ export function issue(owner: string, data: DripResponse) {
   snapshots.set(owner, { digest: hash, data, expiresAt });
   setTimeout(() => {
     if (snapshots.get(owner)?.digest === hash) {
-      revoke(owner);
+      snapshots.delete(owner);
     }
   }, lifetime).unref();
   return { key, expiresAt };
