@@ -1,7 +1,5 @@
-import { JWT } from "next-auth/jwt";
-import { Session, Profile, Account } from "next-auth";
-import { BungieMembershipType } from "bungie-api-ts/app";
-import { UserMembershipData } from "bungie-api-ts/user";
+import type { BungieMembershipType } from "bungie-api-ts/app";
+import type { UserMembershipData } from "bungie-api-ts/user";
 
 declare module "next-auth/jwt" {
   interface JWT {
