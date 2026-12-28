@@ -7,6 +7,9 @@ import {
   BUNGIE_SECRET,
 } from "@/lib/bungie";
 
+// BungieMembershipType Tiger platforms. None, All and BungieNext cannot identify a Destiny profile.
+const destinyPlatforms = new Set([1, 2, 3, 4, 5, 6, 10]);
+
 function selectMembership(value: unknown) {
   const memberships: unknown[] = Array.isArray(value) ? value : [];
   for (const candidate of memberships) {
@@ -24,10 +27,10 @@ function selectMembership(value: unknown) {
     if (
       "membershipId" in candidate &&
       typeof candidate.membershipId === "string" &&
-      candidate.membershipId.trim() &&
+      /^[1-9][0-9]*$/.test(candidate.membershipId) &&
       "membershipType" in candidate &&
       typeof candidate.membershipType === "number" &&
-      Number.isInteger(candidate.membershipType)
+      destinyPlatforms.has(candidate.membershipType)
     ) {
       return {
         membershipId: candidate.membershipId,

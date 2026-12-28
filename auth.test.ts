@@ -30,6 +30,9 @@ test("sign-in requires a successful profile with a usable membership", async (t)
     Response.json({}),
     Response.json(profile([])),
     Response.json(profile([null])),
+    ...[-1, 0, 254, 999].map((membershipType) =>
+      Response.json(profile([{ ...first, membershipType }])),
+    ),
     Response.json(profile([{ membershipId: "", membershipType: 1 }])),
     Response.json(profile([first, first])),
   ]) {
@@ -37,7 +40,7 @@ test("sign-in requires a successful profile with a usable membership", async (t)
   }
 
   const jwt = authConfig.callbacks.jwt;
-  for (const memberships of [[first], [first, active]]) {
+  for (const memberships of [[first], [first, active], [{ ...active, membershipId: "333", membershipType: -1 }, active]]) {
     response = Response.json(profile(memberships));
     const token = await jwt({
       profile: await load(),
