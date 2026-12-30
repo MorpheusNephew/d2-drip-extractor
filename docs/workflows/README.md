@@ -1,12 +1,13 @@
 # Engineering workflows
 
-Start with the current checkout’s [working agreements](../../AGENTS.md) and the guidance for the files being changed. Each row is usable from a terminal with Git and the project toolchain. The eight optional Codex skills live in `.agents/skills/`. Use them directly in a trusted checkout or follow the manual column without Codex. The checkout defines the commands, boundaries and permissions.
+Start with the current checkout’s [working agreements](../../AGENTS.md) and the guidance for the files being changed. Each row is usable from a terminal with Git and the project toolchain. The optional Codex skills live in `.agents/skills/`. Use them directly in a trusted checkout or follow the manual column without Codex. The checkout defines the commands, boundaries and permissions.
 
 | Task | Optional workflow | Without a skill |
 | --- | --- | --- |
 | Place a new behavior | [`project-structure`](../../.agents/skills/project-structure/SKILL.md) | Trace the caller and owner using the example below and the [component rules](../../components/AGENTS.md). |
 | Start or resume an issue | [`work-on-issue`](../../.agents/skills/work-on-issue/SKILL.md) | Read acceptance criteria, inspect `git worktree list --porcelain`, verify ownership and follow the numbered checkout example in the root guide. |
 | Update a branch | [`sync-default`](../../.agents/skills/sync-default/SKILL.md) | Verify the live default and the recorded parent. Check status and ancestry. Merge only a verified source into a clean, authorized target. |
+| Audit the repository | [`audit-repo`](../../.agents/skills/audit-repo/SKILL.md) | Pin the revision, trace user tasks through their tests and check open and closed issues and PRs for duplicates. Report findings read-only unless explicitly asked to file verified gaps. |
 | Inspect worktrees | [`audit-worktrees`](../../.agents/skills/audit-worktrees/SKILL.md) | Compare tips to live main, inspect ignored state, unmerged commits and active work. Report retention decisions before cleanup. |
 | Coordinate a batch | [`orchestrate-issues`](../../.agents/skills/orchestrate-issues/SKILL.md) | List prerequisites, one owner per checkout, ports and overlapping paths. Verify each issue and then the combination. Follow the [epic checks](#epic-checks) before closing any parent. |
 | Exercise a player task | [`validate-workflows`](../../.agents/skills/validate-workflows/SKILL.md) | Run `npm ci`, `npm test` and the [browser checks](../../components/AGENTS.md#browser-checks). Follow the [Destiny fixture](../../lib/destiny/AGENTS.md#check-a-small-synthetic-collection) through the download. |
