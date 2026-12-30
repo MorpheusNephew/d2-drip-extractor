@@ -87,3 +87,11 @@
 .muted {
   @apply text-slate-400;
 }
+
+.preview {
+  @apply flex flex-wrap items-end gap-3;
+}
+
+.link {
+  @apply inline-flex h-11 items-center rounded-lg border border-violet-300 px-4 font-semibold text-violet-200 hover:bg-violet-400/20;
+}
