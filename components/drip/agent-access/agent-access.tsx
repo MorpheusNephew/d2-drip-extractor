@@ -3,71 +3,120 @@ import styles from "./agent-access.module.css";
 import { useAgentAccess } from "./hooks";
 
 export function AgentAccess() {
-  const { grant, pending, status, copyKey, createKey, revokeKey } =
-    useAgentAccess();
+  const {
+    origin,
+    originStatus,
+    grant,
+    pending,
+    status,
+    copyOrigin,
+    copyKey,
+    createKey,
+    revokeKey,
+  } = useAgentAccess();
+
   return (
     <details className={styles.panel}>
       <summary className={styles.heading}>Connect an external agent</summary>
       <p className={styles.description}>
-        Create a read-only snapshot of your full cosmetics export, including
-        character IDs. Anyone with this key can read it for one hour, even after
-        you sign out. Creating a new key replaces the previous one. Restarting
-        the server clears access.{" "}
-        <a
-          className={styles.guide}
-          href="https://github.com/MorpheusNephew/d2-drip-extractor#connect-an-external-agent"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Set up DRIP_URL and DRIP_KEY (opens in a new tab)
-        </a>
+        Ask your own agent to style your Guardian using a read-only snapshot.
+        Anyone with the key can download your full export, including character
+        IDs, equipment, owned cosmetics and wishlist. They can’t equip gear.
+        The built-in Outfit stylist uses a separate AI provider key.
       </p>
-      <div className={styles.actions}>
-        <button
-          disabled={pending}
-          onClick={createKey}
-          className={styles.create}
-        >
-          Create or replace key
-        </button>
-        <button
-          disabled={pending}
-          onClick={revokeKey}
-          className={styles.revoke}
-        >
-          Revoke access
-        </button>
-      </div>
-      <p role="status" className={styles.status}>
-        {status}
-      </p>
-      {grant && (
-        <div className={styles.grant}>
+      <div className={styles.steps}>
+        <section>
+          <h3>1. Copy the app address</h3>
+          <p>
+            Your agent must be able to reach this address. Localhost means
+            the machine or container running the agent.
+          </p>
           <label className={styles.label}>
-            Export key · expires{" "}
-            {new Date(grant.expiresAt).toLocaleTimeString()}
+            DRIP_URL
             <input
-              type="password"
               readOnly
-              value={grant.key}
+              value={origin}
               onFocus={(event) => event.target.select()}
-              className={styles.key}
+              className={styles.field}
             />
           </label>
-          <button className={styles.copy} onClick={copyKey}>
-            Copy export key
+          <button className={styles.copy} disabled={pending} onClick={copyOrigin}>
+            Copy DRIP_URL
           </button>
+          <p role="status">{originStatus}</p>
+        </section>
+        <section>
+          <h3>2. Create your DRIP_KEY</h3>
           <p>
-            Save the key in your agent’s secret store as DRIP_KEY. Send this
-            request from a machine that can reach this app.
+            Replace the key to refresh the snapshot and invalidate the old key.
+            Access lasts one hour, even after sign-out, unless revoked or the
+            server restarts. Revoking won’t erase downloaded copies.
           </p>
-          <pre className={styles.command}>
-            {'curl -H "Authorization: Bearer $DRIP_KEY" ' +
-              window.location.origin +
-              "/api/agent/drip"}
-          </pre>
-        </div>
-      )}
+          <div className={styles.actions}>
+            <button
+              disabled={pending}
+              onClick={createKey}
+              className={styles.create}
+            >
+              Create or replace key
+            </button>
+            <button
+              disabled={pending}
+              onClick={revokeKey}
+              className={styles.revoke}
+            >
+              Revoke access
+            </button>
+          </div>
+          <p role="status">{status}</p>
+          {grant && (
+            <>
+              <label className={styles.label}>
+                Export key · expires{" "}
+                {new Date(grant.expiresAt).toLocaleTimeString()}
+                <input
+                  type="password"
+                  readOnly
+                  value={grant.key}
+                  onFocus={(event) => event.target.select()}
+                  className={styles.field}
+                />
+              </label>
+              <button className={styles.copy} onClick={copyKey}>
+                Copy export key
+              </button>
+            </>
+          )}
+        </section>
+        <section>
+          <h3>3. Configure your agent</h3>
+          <p>
+            Set both environment variables in your agent launcher. Store the
+            key as a secret. Keep it out of prompts and URLs.
+          </p>
+          <code className={styles.example}>
+            DRIP_URL=&lt;app origin&gt;<br />
+            DRIP_KEY=&lt;export key&gt;
+          </code>
+          <p>
+            Restart the agent. If it can’t connect, check the server and port.
+            For a 401, replace the key and update the secret.
+          </p>
+          <a
+            className={styles.guide}
+            href="https://github.com/MorpheusNephew/d2-drip-extractor#connect-an-external-agent"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Setup guide and connection test (new tab)
+          </a>
+        </section>
+      </div>
+      <p className={styles.prompt}>
+        <strong>Try asking</strong> “Read /api/agent/drip at DRIP_URL using
+        DRIP_KEY as the Bearer token. Style my Hunter as a winter scout with
+        owned shaders and ornaments. Keep my exotic helmet.”
+      </p>
     </details>
   );
 }
