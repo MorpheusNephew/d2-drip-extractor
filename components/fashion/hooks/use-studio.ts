@@ -90,10 +90,11 @@ export function useStudio() {
     }
   }
   useEffect(() => {
-    let active = true;
+    const controller = new AbortController();
+    const { signal } = controller;
     request<Catalog>("/api/fashion")
       .then((data) => {
-        if (!active) {
+        if (signal.aborted) {
           return;
         }
         const map = new Map(data.items.map((i) => [i.id, i]));
@@ -105,9 +106,12 @@ export function useStudio() {
               ? decodeURIComponent(recipe)
               : JSON.stringify(read("look", next));
             next = decode(text, map);
+            say("");
           } catch {
             say("Outfit unavailable. Showing the starter set.");
           }
+          back([]);
+          forward([]);
           setLook(next);
         };
         index(map);
@@ -115,15 +119,16 @@ export function useStudio() {
         store(read("saved", {}));
         star(read("favorites", []));
         remember(read("recent", []));
+        window.addEventListener("hashchange", restore, { signal });
         restore();
       })
       .catch(() => {
-        if (active) {
+        if (!signal.aborted) {
           say("Catalog unavailable. Run npm run fashion:prepare and reload.");
         }
       });
     return () => {
-      active = false;
+      controller.abort();
     };
   }, []);
   function apply(next: Outfit, record = true) {
