@@ -1,0 +1,4 @@
+interface:
+  display_name: "D2 Repository audit"
+  short_description: "Verify D2 defects and check for duplicate reports"
+  default_prompt: "Use $audit-repo to audit D2 read-only and rank verified findings."
