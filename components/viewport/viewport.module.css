@@ -1,0 +1,51 @@
+.view {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+}
+.view canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+.view canvas:active {
+  cursor: grabbing;
+}
+.view footer {
+  position: absolute;
+  bottom: 10px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 11px;
+}
+.view [role="status"] {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #0b1322ee;
+  border: 1px solid #ffffff33;
+  padding: 12px;
+  overflow-wrap: anywhere;
+  max-width: 90%;
+  font-size: 13px;
+}
+
+@media (max-width: 790px) {
+  .view canvas {
+    height: calc(100% - 28px);
+  }
+  .view footer {
+    gap: 4px;
+  }
+  .view footer button {
+    padding-inline: 7px;
+  }
+}
