@@ -42,3 +42,6 @@ next-env.d.ts
 
 certificates
 /.fashion/
+
+# Private collection download
+drip-cosmetics.json

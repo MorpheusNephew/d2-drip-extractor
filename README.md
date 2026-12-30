@@ -117,6 +117,7 @@ Use a trusted instance over HTTPS or localhost. The browser holds the provider k
 - `npm run check:workflows` - [Check synthetic Guardian workflows in Chromium](docs/workflows/validation.md) after a production build
 
 ## Connect an external agent
+[Generate owned looks and Atelier links with a local agent](docs/style-guardian.md).
 
 Use a trusted agent to read a snapshot of your collection. Anyone with the key can download the [full export](#data-structure), including character IDs, equipment, owned cosmetics and wishlist items. The key cannot change your loadout. Check where your agent sends data before granting access.
 

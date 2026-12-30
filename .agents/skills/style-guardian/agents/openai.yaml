@@ -1,0 +1,4 @@
+interface:
+  display_name: "Style a Guardian"
+  short_description: "Create owned fashion looks with Atelier links"
+  default_prompt: "Use $style-guardian to design three owned outfits around my theme."
