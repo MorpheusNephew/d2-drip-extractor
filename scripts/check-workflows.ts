@@ -10,7 +10,7 @@ import { GET } from "@/app/api/drip/route";
 import { POST } from "@/app/api/outfit/route";
 import * as agent from "@/app/api/agent/drip/route";
 import { syntheticBungie } from "@/lib/destiny/synthetic-guardian";
-import { checkExportKey } from "./check-export-key";
+import { checkExportKey, delayKeyCopy } from "./check-export-key";
 
 test(
   "synthetic collection, stylist and export",
@@ -194,9 +194,6 @@ test(
       });
       assert.equal(missingType, 415, "missing outfit Content-Type");
       await page.locator("summary").press("Enter");
-      await page
-        .getByRole("button", { name: "Create or replace key" })
-        .press("Enter");
       await checkExportKey(page);
       const grant = await page.getByLabel(/Export key · expires/).inputValue();
       const read = () =>
@@ -222,6 +219,11 @@ test(
       await page.reload();
       await page.getByText(/Scanning Guardian/).waitFor();
       await pending;
+      await page.locator("summary").press("Enter");
+      await page
+        .getByRole("button", { name: "Create or replace key" })
+        .press("Enter");
+      const finishCopy = await delayKeyCopy(page);
       member = "other";
       mode = "success";
       await page.evaluate(() =>
@@ -229,6 +231,9 @@ test(
       );
       await page.getByText("Ranger", { exact: true }).first().waitFor();
       release();
+      await finishCopy();
+      assert.equal(await page.locator('details input[type="password"]').count(), 0);
+      assert.equal(await page.getByText("Key copied.").count(), 0);
       const key = page.getByLabel("Provider API key");
       await key.fill("synthetic-provider");
       await page.getByLabel("Theme").fill("Ice");
