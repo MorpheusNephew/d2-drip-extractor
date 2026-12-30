@@ -160,6 +160,7 @@ try {
   await button("Reset").click();
   await page.getByLabel("Saved outfits").selectOption("Nightfall");
   assert.deepEqual(await recipe(), saved);
+  await checkFragments(page, saved);
   const guest = await browser.newPage({
     viewport: { width: 390, height: 844 },
   });
@@ -181,6 +182,59 @@ try {
   );
 } finally {
   await browser.close();
+}
+
+async function checkFragments(page, saved) {
+  const navigate = (hash) =>
+    page.evaluate((fragment) => {
+      location.hash = fragment;
+    }, hash);
+  const first = page.getByRole("button", {
+    name: saved.female ? /Body 2/ : /Body 1/,
+  });
+  const second = page.getByRole("button", {
+    name: saved.female ? /Body 1/ : /Body 2/,
+  });
+  const undo = page.getByRole("button", { name: /Undo/ });
+  const redo = page.getByRole("button", { name: /Redo/ });
+  const fragment = encodeURIComponent(JSON.stringify(saved));
+  const alternate = encodeURIComponent(
+    JSON.stringify({ ...saved, female: !saved.female }),
+  );
+  const unavailable = page.getByText(/Outfit unavailable/);
+  const started = await page.evaluate(() => performance.timeOrigin);
+  assert.ok(await undo.isEnabled());
+  await navigate(alternate);
+  await second.waitFor();
+  assert.ok(await undo.isDisabled());
+  await navigate(fragment);
+  await first.waitFor();
+  await page.goBack();
+  await second.waitFor();
+  await page.goForward();
+  await first.waitFor();
+  await first.press("Enter");
+  await second.waitFor();
+  assert.equal(new URL(page.url()).hash, "");
+  await undo.click();
+  await first.waitFor();
+  assert.ok(await redo.isEnabled());
+  await navigate("%broken");
+  await unavailable.waitFor();
+  assert.ok(await redo.isDisabled());
+  await navigate(alternate);
+  await second.waitFor();
+  await unavailable.waitFor({ state: "hidden" });
+  assert.equal(await page.evaluate(() => performance.timeOrigin), started);
+  assert.deepEqual(
+    await page.evaluate(
+      () => JSON.parse(localStorage.getItem("fashion.v1.saved")).Nightfall,
+    ),
+    saved,
+  );
+  console.log(
+    "Same-document fragments, history, edit isolation and recovery passed",
+  );
 }
 
 async function checkAccountSwitch(browser, origin) {
