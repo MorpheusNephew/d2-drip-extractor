@@ -117,6 +117,7 @@ Use a trusted instance over HTTPS or localhost. The browser holds the provider k
 - `npm run check:workflows` - [Check synthetic Guardian workflows in Chromium](docs/workflows/validation.md) after a production build
 
 ## Connect an external agent
+[Generate owned looks and Atelier links with a local agent](docs/style-guardian.md).
 
 Expand **Connect an external agent** and create a key. This fetches a fresh, read-only copy of the full JSON export, including character IDs. Give the key to your agent through a secret store. The agent needs network access to this app. With DRIP_KEY and DRIP_URL set in its environment, it can run
 
