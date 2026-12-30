@@ -1,0 +1,4 @@
+interface:
+  display_name: "D2 Architecture"
+  short_description: "Trace D2 workflows, data ownership and trust boundaries"
+  default_prompt: "Use $discover-architecture to map D2 read-only and trace one workflow with evidence."

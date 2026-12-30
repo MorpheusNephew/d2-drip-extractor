@@ -4,6 +4,7 @@ Start with the current checkout’s [working agreements](../../AGENTS.md) and th
 
 | Task | Optional workflow | Without a skill |
 | --- | --- | --- |
+| Trace existing behavior | [`discover-architecture`](../../.agents/skills/discover-architecture/SKILL.md) | Pin the revision and follow one task through callers, authorization, data owners and recovery. Cite evidence and label unknowns. |
 | Place a new behavior | [`project-structure`](../../.agents/skills/project-structure/SKILL.md) | Trace the caller and owner using the example below and the [component rules](../../components/AGENTS.md). |
 | Start or resume an issue | [`work-on-issue`](../../.agents/skills/work-on-issue/SKILL.md) | Read acceptance criteria, inspect `git worktree list --porcelain`, verify ownership and follow the numbered checkout example in the root guide. |
 | Update a branch | [`sync-default`](../../.agents/skills/sync-default/SKILL.md) | Verify the live default and the recorded parent. Check status and ancestry. Merge only a verified source into a clean, authorized target. |
