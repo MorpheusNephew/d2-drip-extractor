@@ -28,3 +28,16 @@ For a visual change inspect focus order, overflow, long item names and missing i
 ## Stylist preview
 
 The single-helmet result should retain its breakdown and explain how to complete the outfit. The final browser scenario injects a five-piece collection, resolves synthetic choices with the real outfit resolver and replaces the Atelier catalog and destination. Check that missing gear leaves the breakdown intact, retry restores the link without another generation, body selection updates the recipe and Enter opens a new tab. Regeneration must replace the recipe and sign-out must remove it. This check stops at the new tab’s URL. Use the [fashion checks](../fashion.md) for rendering.
+
+## Render the agent and stylist links
+
+Use a dedicated checkout with the [Atelier catalog prepared](../fashion.md#run-locally), Chromium installed as above and port 3155 free. The browser needs access to Bungie’s public geometry and texture assets. Run the production app without live account or provider credentials.
+
+```sh
+npm run build
+NEXTAUTH_URL=http://127.0.0.1:3155 NEXTAUTH_SECRET=synthetic-local-only npm start -- --hostname 127.0.0.1 --port 3155
+```
+
+Run `npm run check:atelier-links` in another terminal in the same checkout, then stop the app. The check uses a temporary loopback proxy, synthetic Hunter export, simulated snapshot and session, deterministic agent selections and an intercepted provider result passed through the outfit resolver. It requires no paid generation.
+
+Expect three distinct links identical across file and snapshot modes. The test rejects an expired key, incompatible choice and missing catalog item before retrying. At 390 and 1280 px it opens all three links and the stylist action, waits for WebGL readiness, compares exported JSON against exact expected hashes and reloads a named outfit. It checks the chosen gear and body, including the locked exotic and two shaders with identical fixture names. It does not measure shader fidelity. If the prepared catalog drops a fixture hash, verify a replacement’s slot, class, tier and renderability before updating the fixture.
