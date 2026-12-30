@@ -12,7 +12,15 @@ export function AgentAccess() {
         Create a read-only snapshot of your full cosmetics export, including
         character IDs. Anyone with this key can read it for one hour, even after
         you sign out. Creating a new key replaces the previous one. Restarting
-        the server clears access.
+        the server clears access.{" "}
+        <a
+          className={styles.guide}
+          href="https://github.com/MorpheusNephew/d2-drip-extractor#connect-an-external-agent"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Set up DRIP_URL and DRIP_KEY (opens in a new tab)
+        </a>
       </p>
       <div className={styles.actions}>
         <button
