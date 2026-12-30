@@ -1,7 +1,7 @@
 "use client";
 
 import styles from "./outfit-stylist.module.css";
-import { useOutfit } from "./hooks";
+import { useOutfit, usePreview } from "./hooks";
 import { classTypeLabel, slotLabel } from "@/lib/utils/destiny";
 import type { DripResponse } from "@/types/drip";
 
@@ -21,6 +21,7 @@ export function OutfitStylist({ data }: { data: DripResponse }) {
     selectCharacter,
     canGenerate,
   } = useOutfit(data);
+  const preview = usePreview(data, character?.characterId, outfit);
   const { theme, provider, model, key, selected } = fields;
   return (
     <section className={styles.panel}>
@@ -156,10 +157,48 @@ export function OutfitStylist({ data }: { data: DripResponse }) {
                 </li>
               ))}
             </ul>
-            <p className={styles.detail}>
-              Preview and apply in Destiny 2. Shader colors can vary by
-              material.
-            </p>
+            {preview.url ? (
+              <>
+                <div className={styles.preview}>
+                  <label className={styles.guardian}>
+                    Preview body
+                    <select
+                      className={styles.field}
+                      value={preview.body}
+                      onChange={(event) => preview.setBody(event.target.value)}
+                    >
+                      <option value="1">Body 1 · Masculine</option>
+                      <option value="2">Body 2 · Feminine</option>
+                    </select>
+                  </label>
+                  <a
+                    className={styles.link}
+                    href={preview.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Preview in Atelier
+                  </a>
+                </div>
+                <p className={styles.notice}>
+                  Your collection omits body type. Body 1 is the default. Opens
+                  a new tab without changing your gear. Shader colors may vary.
+                </p>
+              </>
+            ) : (
+              <p className={styles.description}>
+                {preview.message}{" "}
+                {preview.retry && (
+                  <button
+                    type="button"
+                    className={styles.clear}
+                    onClick={preview.retry}
+                  >
+                    Retry preview
+                  </button>
+                )}
+              </p>
+            )}
           </article>
         )}
       </div>

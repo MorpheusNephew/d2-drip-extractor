@@ -1,3 +1,5 @@
+import { checkStylistPreview } from "./check-stylist-preview";
+import type { DripResponse } from "@/types/drip";
 import { checkSessionStatus } from "./check-session-status";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -96,7 +98,7 @@ test(
       const pending = new Promise<void>((resolve) => {
         started = resolve;
       });
-      let expected: unknown;
+      let expected: DripResponse | undefined;
       await page.route("**/*", async (route) => {
         const request = route.request();
         const url = new URL(request.url());
@@ -241,6 +243,7 @@ test(
         .press("Enter");
       await page.locator("article").waitFor();
       assert.match(await page.locator("article").innerText(), /Owned/);
+      await page.getByText(/Equip all five armor pieces/).waitFor();
       await page
         .getByRole("combobox", { name: "Provider" })
         .selectOption("OpenRouter");
@@ -261,6 +264,8 @@ test(
         await page.evaluate(() => document.documentElement.scrollWidth),
         width,
       );
+      assert.ok(expected);
+      await checkStylistPreview(page, expected);
       assert.deepEqual(errors, []);
       await page.close();
       t.diagnostic(width + "px passed");
