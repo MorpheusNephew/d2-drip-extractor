@@ -1,3 +1,4 @@
+import Link from "next/link";
 import styles from "./page.module.css";
 import { Header, DripClient } from "@/components";
 
@@ -9,6 +10,9 @@ export default function Home() {
       <main className={styles.content}>
         <div className={styles.headerContainer}>
           <Header />
+          <Link href="/fashion" className="inline-block py-3 text-amber-200">
+            Preview Guardian fashion in 3D →
+          </Link>
 
           {/* Hero Section */}
           <div className={styles.hero}>

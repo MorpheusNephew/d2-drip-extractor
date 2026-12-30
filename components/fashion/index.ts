@@ -1,0 +1,1 @@
+export { Fashion } from "./fashion";

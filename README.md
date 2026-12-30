@@ -150,3 +150,7 @@ This project is private and not licensed for public use.
 - Built with the [Bungie.net API](https://bungie-net.github.io/multi/index.html)
 - Uses [bungie-api-ts](https://github.com/DestinyItemManager/bungie-api-ts) for type-safe API interactions
 - Inspired by the Destiny 2 fashion and build-crafting community
+
+## Guardian fashion preview
+
+Open [/fashion](http://localhost:3049/fashion) for the anonymous 3D studio. See the [catalog setup, deployment and rendering notes](docs/fashion.md) before first use.
