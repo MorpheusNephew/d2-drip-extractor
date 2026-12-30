@@ -118,17 +118,47 @@ Use a trusted instance over HTTPS or localhost. The browser holds the provider k
 
 ## Connect an external agent
 
-Expand **Connect an external agent** and create a key. This fetches a fresh, read-only copy of the full JSON export, including character IDs. Give the key to your agent through a secret store. The agent needs network access to this app. With DRIP_KEY and DRIP_URL set in its environment, it can run
+Use a trusted agent to read a snapshot of your collection. Anyone with the key can download the [full export](#data-structure), including character IDs, equipment, owned cosmetics and wishlist items. The key cannot change your loadout. Check where your agent sends data before granting access.
 
-```bash
-curl --fail --silent --show-error -H "Authorization: Bearer $DRIP_KEY" "$DRIP_URL/api/agent/drip"
+**Prefer a file?** Choose **Download JSON** and give your agent private access to `drip-cosmetics.json`. Download it again when your collection changes. Neither export method requires an AI key. The built-in [Outfit stylist](#outfit-stylist) requires its own OpenAI or OpenRouter key. Your external agent may have its own billing or sign-in.
+
+### Set up the connection
+
+1. Follow [Installation](#installation), run `npm run dev` and leave the server running. Open `http://localhost:3000` and sign in with Bungie. For a custom port, use e.g. `npm run dev -- --port 3154` and match the browser, callback and `NEXTAUTH_URL` to that port.
+2. Set **DRIP_URL** to the trusted app origin reachable from the agent, including scheme and port, e.g. `http://localhost:3154`. Omit paths like `/fashion`, share fragments and `/api/agent/drip`. The client appends that endpoint. Inside a container or remote session, localhost means the agent’s own machine or container. Use a trusted HTTPS origin reachable there, or use the file option.
+3. Expand **Connect an external agent** → **Create or replace key** → **Copy export key**. This fetches a fresh snapshot. **DRIP_KEY** is its read-only credential, separate from Bungie and AI provider credentials. Never put it in a prompt, URL, screenshot, shell command history, log or repository.
+4. Configure both variables in your agent launcher, mapping the key from its secret store. Alternatively, open a second macOS Terminal window with zsh, adjust the origin below and paste the key only at the hidden prompt.
+
+```zsh
+export DRIP_URL=http://localhost:3000
+read -rs 'DRIP_KEY?Paste export key and press Return: ' && export DRIP_KEY
 ```
 
-Ask the agent to use the returned JSON to style a character with owned shaders and available ornaments. Keep wishlist items separate. Never put keys in prompts or URLs.
+### Check access
 
-Each membership has one active key. Replacing it refreshes the snapshot and invalidates the previous key. Revoke access from the same panel. Signing out leaves the key valid until revoked or expired. A missing, revoked or expired key returns HTTP 401. Revocation cannot erase copies already downloaded.
+Verify the origin before sending a key. Run this in the same terminal with shell tracing off. It sends the key through standard input, discards the response body and prints the HTTP status. It does not follow redirects.
 
-The snapshot and key digest live in one Node.js process for up to one hour. Restarts and development reloads can clear them. Use one server process. Multi-instance or serverless deployments need shared storage with expiration and atomic rotation before enabling agent access.
+```zsh
+if [[ -n "$DRIP_URL" && -n "$DRIP_KEY" ]]; then
+  printf 'Authorization: Bearer %s\n' "$DRIP_KEY" |
+    curl -q --silent --show-error --max-time 10 --header @- \
+      --output /dev/null --write-out 'HTTP %{http_code}\n' "$DRIP_URL/api/agent/drip"
+else
+  echo 'Set both DRIP_URL and DRIP_KEY first.'
+fi
+```
+
+- **HTTP 200** means the endpoint accepted the key. Launch your agent from this terminal (for example, run `codex`), or restart it with both variables available. An already running agent won’t inherit shell changes. Ask it to read `GET /api/agent/drip` with Bearer authentication and suggest a winter scout look using only owned items, excluding wishlist entries.
+- **Missing variables** — check the agent’s environment settings and restart it from the configured shell.
+- **HTTP 401 or stale gear** — create a replacement key, update the agent secret and restart the agent. Each membership has one active snapshot. It stays fixed until replaced and expires after one hour. Replacement invalidates the old key.
+- **Redirect or 404** — verify the scheme, host and port and remove paths. If you sent a key to the wrong server, revoke it immediately.
+- **Connection refused** — check the server is running and reachable from the agent. After a server restart or development reload, you may need a new key.
+
+### Disconnect
+
+Signing out leaves access active. Select **Revoke access** in the same panel, stop your agent, delete the secret from its settings and run `unset DRIP_KEY DRIP_URL` in the terminal. Revocation cannot erase copies already downloaded.
+
+The snapshot and key digest live in one Node.js process. Multi-instance or serverless deployments need shared storage with expiration and atomic rotation before enabling agent access.
 
 ## Use Cases
 
