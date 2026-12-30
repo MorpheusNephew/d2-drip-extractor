@@ -11,6 +11,7 @@
     "test": "node --import tsx --test '**/*.test.ts'",
     "check:workflows": "node --import tsx --test scripts/check-workflows.ts",
     "fashion:prepare": "node --env-file-if-exists=.env.local scripts/fashion.mjs",
+    "check:atelier-links": "node --import tsx --test scripts/check-atelier-links.ts",
     "check:fashion": "node scripts/check-fashion.mjs"
   },
   "dependencies": {
