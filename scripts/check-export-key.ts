@@ -79,7 +79,8 @@ export async function checkExportKey(page: Page) {
   assert.ok(!(await panel.innerText()).includes(original));
   assert.ok(!page.url().includes(original));
   await copy.press("Enter");
-  await panel.getByText(/Select the key/).waitFor();
+  await panel.getByText(/HTTPS or localhost.*allow clipboard access.*retry Copy export key/).waitFor();
+  assert.equal(await key.getAttribute("type"), "password");
   await page.evaluate(() => {
     navigator.clipboard.writeText = async (value) => {
       if (value !== document.querySelector<HTMLInputElement>('details input[type="password"]')?.value) {

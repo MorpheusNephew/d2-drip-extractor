@@ -90,8 +90,9 @@ export function useAgentAccess() {
     try {
       await navigator.clipboard.writeText(value);
     } catch {
-      const field = isKey ? "key" : "address";
-      message = `Clipboard unavailable. Select the ${field} and copy it manually.`;
+      message = isKey
+        ? "Clipboard unavailable. Use HTTPS or localhost, allow clipboard access in your browser and retry Copy export key."
+        : "Clipboard unavailable. Select the address and copy it manually.";
     }
     if (
       feedback.current === attempt &&
